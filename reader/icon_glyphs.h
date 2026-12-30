@@ -13,7 +13,7 @@
  * One thread at a time. Texts are UTF-8 and stay valid until the next icon_glyphs_read or
  * icon_glyphs_close. Structures grow at their end only: set `size`.
  *
- * Licence: MIT (LICENSE).
+ * Copyright (c) 2026 Henning Berge. SPDX-License-Identifier: GPL-2.0-or-later
  */
 #ifndef ICON_GLYPHS_H
 #define ICON_GLYPHS_H

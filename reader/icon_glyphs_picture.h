@@ -1,6 +1,7 @@
 /* A glyph's file as pixels: an own part beside the reader, for a mod that has no SVG or PNG reader of
  * its own. It needs nanosvg.h, nanosvgrast.h (zlib licence) and stb_image.h (public domain or MIT) on
- * the include path, and nothing of icon_glyphs.h. Licence: MIT (LICENSE). */
+ * the include path, and nothing of icon_glyphs.h.
+ * Copyright (c) 2026 Henning Berge. SPDX-License-Identifier: GPL-2.0-or-later */
 #ifndef ICON_GLYPHS_PICTURE_H
 #define ICON_GLYPHS_PICTURE_H
 

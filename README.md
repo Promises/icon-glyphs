@@ -28,9 +28,9 @@ games' own symbols closely, so that players know them at once. All are fan-made.
 
 ## Licence
 
-MIT for everything here, the glyphs of all three games included: see [`LICENSE`](LICENSE). The first game's were
-drawn for the [Spiral Weapon Wheel](https://github.com/Promises/openrac-spiral-weapon-wheel), whose own copy is under
-the GPL. Their author has put them under MIT here as well.
+Copyright (c) 2026 Henning Berge. Everything here, the glyphs, the reader and the examples, is free software under the
+GNU General Public License, version 2 or (at your option) any later version: `GPL-2.0-or-later`, see
+[`LICENSE`](LICENSE). It comes without any warranty.
 
 Ratchet & Clank belongs to Sony Interactive Entertainment. This project is not connected to Sony or Insomniac Games,
-and the MIT licence covers only the work done here.
+and the licence covers only the work done here.

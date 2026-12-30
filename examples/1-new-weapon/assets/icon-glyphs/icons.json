@@ -2,7 +2,7 @@
   "format": 2,
   "name": "Laser Pistol",
   "author": "A. Modder",
-  "license": "CC BY 4.0",
+  "license": "GPL-2.0-or-later",
   "glyphs": [
     {
       "game": "rac1",

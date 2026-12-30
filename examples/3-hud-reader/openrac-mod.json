@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "A. Modder",
   "description": "An example: shows the quick select's eight items along the top of the picture, with whatever glyphs are installed. It has none of its own.",
-  "license": "MIT",
+  "license": "GPL-2.0-or-later",
   "api": "1.41",
   "games": { "rac1": ["pal", "ntsc"] }
 }

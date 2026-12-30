@@ -2,7 +2,7 @@
   "format": 2,
   "name": "Up Your Arsenal glyphs",
   "author": "Henning Berge",
-  "license": "MIT",
+  "license": "GPL-2.0-or-later",
   "glyphs": [
     {"game": "rac3", "item": "0x0B", "name": "Hypershot", "glyph": "glyphs/hypershot.svg", "category": "gadget"},
     {"game": "rac3", "item": "0x10", "name": "Plasma Coil", "glyph": "glyphs/plasma-coil.svg", "category": "weapon", "levels": [{"from": 2, "name": "Plasma Coil V2"}, {"from": 3, "name": "Plasma Coil V3"}, {"from": 4, "name": "Plasma Coil V4"}, {"from": 5, "name": "Plasma Storm"}, {"from": 6, "name": "Mega Plasma Storm"}, {"from": 7, "name": "Giga Plasma Storm"}, {"from": 8, "name": "Omega Plasma Storm"}]},

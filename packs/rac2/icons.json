@@ -2,7 +2,7 @@
   "format": 2,
   "name": "Going Commando glyphs",
   "author": "Henning Berge",
-  "license": "MIT",
+  "license": "GPL-2.0-or-later",
   "glyphs": [
     {"game": "rac2", "item": "0x09", "name": "Clank Zapper", "glyph": "glyphs/clank-zapper.svg", "category": "weapon", "levels": [{"from": 2, "name": "Clank Shocker"}]},
     {"game": "rac2", "item": "0x0C", "name": "Bomb Glove", "glyph": "glyphs/bomb-glove.svg", "category": "weapon", "levels": [{"from": 2, "name": "Mega Bomb Glove"}]},
