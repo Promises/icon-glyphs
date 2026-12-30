@@ -221,6 +221,10 @@ to on and off.
 
 Draw no colour, shadow, outline or frame: those are the reader's. It should still be clear at 24 pixels.
 
+**Only your own drawings, or ones whose licence lets you.** Nothing taken from the games: no icon off
+the disc, and none put through a tracing program. A new drawing that follows a game's symbol, so that
+players know it at once, is fine. Say the licence in `license`, so that others know what they may do.
+
 ### Layers
 
 One glyph has one colour. A symbol in two, such as a face on a coloured ball, is two glyphs that a reader
@@ -251,10 +255,6 @@ draws over each other, each in its own colour. For that they must keep their com
   so glyphs from different packs come out equally large.
 - A pack may replace one layer alone, so keep to the view box and place of the layers you replace.
 - A reader from before this field crops these glyphs too.
-
-**Only your own drawings, or ones whose licence lets you.** Nothing taken from the games: no icon off
-the disc, and none put through a tracing program. A new drawing that follows a game's symbol, so that
-players know it at once, is fine. Say the licence in `license`, so that others know what they may do.
 
 ## Which glyph counts
 
