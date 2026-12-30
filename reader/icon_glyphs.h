@@ -13,7 +13,7 @@
  * One thread at a time. Texts are UTF-8 and stay valid until the next icon_glyphs_read or
  * icon_glyphs_close. Structures grow at their end only: set `size`.
  *
- * DRAFT: the licence is not settled (QUESTIONS.md).
+ * Licence: MIT (LICENSE).
  */
 #ifndef ICON_GLYPHS_H
 #define ICON_GLYPHS_H
