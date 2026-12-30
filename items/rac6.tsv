@@ -1,0 +1,41 @@
+# Secret Agent Clank. Level: 1 to 8 (the game keeps 1 as 0). OpenRAC does not build this game yet. DRAFT NAMES: the numbers are the game's, the names were matched by hand and are to be checked on the disc; ? is not known.
+# item	hex	category	name	names at later levels	stands
+1	0x01	weapon	OmniWrench		name not checked
+2	0x02	weapon	Lacerator		name not checked
+3	0x03	weapon	Shard Reaper		name not checked
+4	0x04	weapon	Bee Mine Glove		name not checked
+5	0x05	weapon	Shock Rocket		name not checked
+6	0x06	weapon	Walloper		name not checked
+7	0x07	weapon	Plasma Whip		name not checked
+8	0x08	weapon	Pork Bomb Gun		name not checked
+9	0x09	weapon	Mine Launcher		name not checked
+10	0x0A	weapon	RYNO		name not checked
+11	0x0B	weapon	Tie-a-Rang		name not checked
+12	0x0C	weapon	Cufflink Bomb		name not checked
+13	0x0D	weapon	Tanglevine Carnation		name not checked
+14	0x0E	weapon	Holo-Knuckles		name not checked
+15	0x0F	weapon	Flamethrower Pen		name not checked
+16	0x10	weapon	Thunderstorm Umbrella		name not checked
+17	0x11	gadget	Blackout Pen		name not checked
+18	0x12	weapon	Money Clip		name not checked
+19	0x13	weapon	?		unknown
+20	0x14	weapon	Suck Cannon		name not checked
+21	0x15	weapon	?		unknown
+22	0x16	gadget	Hypershot		name not checked
+23	0x17	gadget	?		unknown
+24	0x18	gadget	?		unknown
+25	0x19	gadget	?		unknown
+26	0x1A	gadget	?		unknown
+27	0x1B	item	?		unknown
+28	0x1C	item	?		unknown
+29	0x1D	item	?		unknown
+30	0x1E	item	?		unknown
+31	0x1F	item	?		unknown
+32	0x20	pack	Jet Boots		name not checked
+33	0x21	item	OmniKey		name not checked
+34	0x22	item	Map-O-Matic		name not checked
+35	0x23	item	Bolt Grabber		name not checked
+36	0x24	item	?		unknown
+37	0x25	item	?		unknown
+38	0x26	item	?		unknown
+39	0x27	item	?		unknown

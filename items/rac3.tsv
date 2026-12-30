@@ -1,0 +1,48 @@
+# Up Your Arsenal / Ratchet & Clank 3. Level: V1 to V8. The numbers missing here (40 to 46, 156 to 202, ...) are the rows of later levels: an item keeps its first number.
+# item	hex	category	name	names at later levels	stands
+2	0x02	pack	Heli-Pack		measured
+3	0x03	pack	Thruster-Pack		measured
+4	0x04	pack	Hydro-Pack		measured
+5	0x05	item	Map-O-Matic		measured
+6	0x06	suit	Commando Suit		measured
+7	0x07	item	Bolt Grabber V2		measured
+8	0x08	pack	Levitator		measured
+9	0x09	weapon	OmniWrench	2:OmniWrench V2, 3:OmniWrench V3, 4:OmniWrench V4, 5:OmniWrench V5, 6:OmniWrench V6, 7:OmniWrench V7, 8:OmniWrench V8	measured
+11	0x0B	gadget	Hypershot		measured
+13	0x0D	feet	Gravity Boots		measured
+14	0x0E	feet	Grindboots		measured
+15	0x0F	feet	Glider		measured
+16	0x10	weapon	Plasma Coil	2:Plasma Coil V2, 3:Plasma Coil V3, 4:Plasma Coil V4, 5:Plasma Storm, 6:Mega Plasma Storm, 7:Giga Plasma Storm, 8:Omega Plasma Storm	measured
+17	0x11	weapon	Lava Gun	2:Lava Gun V2, 3:Lava Gun V3, 4:Lava Gun V4, 5:Liquid Nitrogen Gun, 6:Mega Liquid Nitrogen Gun, 7:Giga Liquid Nitrogen Gun, 8:Omega Liquid Nitrogen Gun	measured
+18	0x12	gadget	Refractor		measured
+19	0x13	weapon	Bouncer	2:Bouncer V2, 3:Bouncer V3, 4:Bouncer V4, 5:Heavy Bouncer, 6:Mega Heavy Bouncer, 7:Giga Heavy Bouncer, 8:Omega Heavy Bouncer	measured
+20	0x14	gadget	The Hacker		measured
+21	0x15	weapon	Miniturret Glove	2:Miniturret Glove V2, 3:Miniturret Glove V3, 4:Miniturret Glove V4, 5:Megaturret Glove, 6:Mega Megaturret Glove, 7:Giga Megaturret Glove, 8:Omega Megaturret Glove	measured
+22	0x16	weapon	Shield Charger	2:Shield Charger V2, 3:Shield Charger V3, 4:Shield Charger V4, 5:Tesla Barrier, 6:Mega Tesla Barrier, 7:Giga Tesla Barrier, 8:Omega Tesla Barrier	measured
+26	0x1A	item	The Hacker		measured
+28	0x1C	feet	Grindboots		measured
+29	0x1D	feet	Charge Boots		measured
+30	0x1E	gadget	Tyhrra-Guise		measured
+31	0x1F	gadget	Warp Pad		measured
+32	0x20	item	Nano-pak		measured
+33	0x21	gadget	Star Map		measured
+34	0x22	gadget	Master Plan		measured
+35	0x23	gadget	PDA		measured
+36	0x24	item	THIRD-PERSON MODE		measured
+37	0x25	item	FIRST-PERSON MODE		measured
+38	0x26	item	LOCK-STRAFE MODE		measured
+39	0x27	weapon	Shock Blaster	2:Shock Blaster V2, 3:Shock Blaster V3, 4:Shock Blaster V4, 5:Shock Cannon, 6:Mega Shock Cannon, 7:Giga Shock Cannon, 8:Omega Shock Cannon	measured
+47	0x2F	weapon	N60 Storm	2:N60 Storm V2, 3:N60 Storm V3, 4:N60 Storm V4, 5:N90 Hurricane, 6:Mega N90 Hurricane, 7:Giga N90 Hurricane, 8:Omega N90 Hurricane	measured
+55	0x37	weapon	Infector	2:Infector V2, 3:Infector V3, 4:Infector V4, 5:Infecto-Bomb, 6:Mega Infecto-Bomb, 7:Giga Infecto-Bomb, 8:Omega Infecto-Bomb	measured
+63	0x3F	weapon	Annihilator	2:Annihilator V2, 3:Annihilator V3, 4:Annihilator V4, 5:Decimator, 6:Mega Decimator, 7:Giga Decimator, 8:Omega Decimator	measured
+71	0x47	weapon	Spitting Hydra	2:Spitting Hydra V2, 3:Spitting Hydra V3, 4:Spitting Hydra V4, 5:Tempest, 6:Mega Tempest, 7:Giga Tempest, 8:Omega Tempest	measured
+79	0x4F	weapon	Disc Blade Gun	2:Disc Blade Gun V2, 3:Disc Blade Gun V3, 4:Disc Blade Gun V4, 5:Multi-Disc Gun, 6:Mega Multi-Disc Gun, 7:Giga Multi-Disc Gun, 8:Omega Multi-Disc Gun	measured
+87	0x57	weapon	Agents of Doom	2:Agents of Doom V2, 3:Agents of Doom V3, 4:Agents of Doom V4, 5:Agents of Dread, 6:Mega Agents of Dread, 7:Giga Agents of Dread, 8:Omega Agents of Dread	measured
+95	0x5F	weapon	Rift Inducer	2:Rift Inducer V2, 3:Rift Inducer V3, 4:Rift Inducer V4, 5:Rift Ripper, 6:Mega Rift Ripper, 7:Giga Rift Ripper, 8:Omega Rift Ripper	measured
+103	0x67	weapon	Holo Shield Glove	2:Holo Shield Glove V2, 3:Holo Shield Glove V3, 4:Holo Shield Glove V4, 5:Ultrashield Launcher, 6:Mega Ultrashield Launcher, 7:Giga Ultrashield Launcher, 8:Omega Ultrashield Launcher	measured
+111	0x6F	weapon	Flux Rifle	2:Flux Rifle V2, 3:Flux Rifle V3, 4:Flux Rifle V4, 5:Splitter Rifle, 6:Mega Splitter Rifle, 7:Giga Splitter Rifle, 8:Omega Splitter Rifle	measured
+119	0x77	weapon	Nitro Launcher	2:Nitro Launcher V2, 3:Nitro Launcher V3, 4:Nitro Launcher V4, 5:Nitro Eruptor, 6:Mega Nitro Eruptor, 7:Giga Nitro Eruptor, 8:Omega Nitro Eruptor	measured
+127	0x7F	weapon	Plasma Whip	2:Plasma Whip V2, 3:Plasma Whip V3, 4:Plasma Whip V4, 5:Quantum Whip, 6:Mega Quantum Whip, 7:Giga Quantum Whip, 8:Omega Quantum Whip	measured
+135	0x87	weapon	Suck Cannon	2:Suck Cannon V2, 3:Suck Cannon V3, 4:Suck Cannon V4, 5:Vortex Cannon, 6:Mega Vortex Cannon, 7:Giga Vortex Cannon, 8:Omega Vortex Cannon	measured
+143	0x8F	weapon	Qwack-O-Ray	2:Qwack-O-Ray V2, 3:Qwack-O-Ray V3, 4:Qwack-O-Ray V4, 5:Qwack-O-Blitzer, 6:Mega Qwack-O-Blitzer, 7:Giga Qwack-O-Blitzer, 8:Omega Qwack-O-Blitzer	measured
+151	0x97	weapon	RY3NO	2:RY3NO V2, 3:RY3NO V3, 4:RY3NO V4, 5:RYNOCIRATOR	measured

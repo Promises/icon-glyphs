@@ -1,0 +1,21 @@
+# Deadlocked / Gladiator. Level: V1 to V99 (the game keeps V1 as 0). A weapon's name changes at 10 and at 11, its picture at 10; the later names are not in this table. Alpha and omega mods are things, not items (ICON_GLYPHS.md).
+# item	hex	category	name	names at later levels	stands
+1	0x01	weapon	OmniWrench		read
+2	0x02	weapon	Dual Vipers		read
+3	0x03	weapon	Magma Cannon		read
+4	0x04	weapon	The Arbiter		read
+5	0x05	weapon	Fusion Rifle		read
+6	0x06	weapon	Hunter Mine Launcher		read
+7	0x07	weapon	B6-Obliterator		read
+8	0x08	weapon	Holoshield Launcher		read
+9	0x09	weapon	Mini Turret Launcher		read
+10	0x0A	weapon	The Harbinger		read
+11	0x0B	gadget	Cable Launcher		read
+12	0x0C	gadget	EMP		read
+13	0x0D	gadget	Hacker Ray		read
+14	0x0E	gadget	Swingshot		read
+15	0x0F	weapon	Scorpion Flail		read
+16	0x10	gadget	Shield Link		read
+17	0x11	feet	Charge Boots		read
+18	0x12	feet	Gravity Boots		read
+19	0x13	feet	Gravity Boots		read

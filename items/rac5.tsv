@@ -1,0 +1,26 @@
+# Size Matters. Level: 1 to 8 (the game keeps 1 as 0); 4 is the transformed weapon, 5 to 8 the Titan. DRAFT NAMES: the numbers are the game's, the names were matched by hand and are to be checked on the disc.
+# item	hex	category	name	names at later levels	stands
+1	0x01	weapon	OmniWrench		name not checked
+2	0x02	weapon	Lacerator		name not checked
+3	0x03	weapon	Concussion Gun		name not checked
+4	0x04	weapon	Acid Bomb Glove		name not checked
+5	0x05	weapon	Agents of Doom		name not checked
+6	0x06	weapon	Bee Mine Glove		name not checked
+7	0x07	weapon	Static Barrier		name not checked
+8	0x08	weapon	Shock Rocket		name not checked
+9	0x09	weapon	Sniper Mine		name not checked
+10	0x0A	weapon	Scorcher		name not checked
+11	0x0B	weapon	Laser Tracer		name not checked
+12	0x0C	weapon	Suck Cannon		name not checked
+13	0x0D	weapon	Mootator		name not checked
+14	0x0E	weapon	Mini-Turret Glove		name not checked
+15	0x0F	weapon	RYNO		name not checked
+16	0x10	gadget	Hypershot		name not checked
+17	0x11	gadget	Sprout-O-Matic		name not checked
+18	0x12	gadget	Polarizer		name not checked
+19	0x13	gadget	PDA		name not checked
+20	0x14	gadget	Shrink Ray		name not checked
+21	0x15	item	Bolt Grabber		name not checked
+22	0x16		?		unknown
+23	0x17	item	Map-O-Matic		name not checked
+24	0x18	item	Box Breaker		name not checked

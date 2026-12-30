@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "name": "Laser Pistol",
+  "author": "A. Modder",
+  "license": "CC BY 4.0",
+  "glyphs": [
+    {
+      "game": "rac1",
+      "item": "0x24",
+      "only_if_name": ["Laser Pistol", "Gold Laser Pistol"],
+      "glyph": "laser-pistol.svg",
+      "name": "Laser Pistol",
+      "category": "weapon",
+      "levels": [{"from": 2, "glyph": "laser-pistol-gold.svg", "name": "Gold Laser Pistol"}],
+      "hints": {"wrap": "Laser-|Pistol"},
+      "readers": {"spiral-weapon-wheel": {"wash": "#803030", "glyph_color": "#FFD0D0"}}
+    }
+  ]
+}

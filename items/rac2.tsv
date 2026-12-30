@@ -1,0 +1,50 @@
+# Going Commando / Locked and Loaded. Level: V1 to V4; the suit's is the armour worn. An item keeps its number through all of them.
+# item	hex	category	name	names at later levels	stands
+2	0x02	pack	Heli-Pack		measured
+3	0x03	pack	Thruster-Pack		measured
+4	0x04	pack	Hydro-Pack		measured
+5	0x05	item	Mapper		measured
+6	0x06	suit	Commando Suit	2:Tetrafiber Armor, 3:Duraplate Armor, 4:Electrosteel Armor, 5:Carbonox Armor	measured
+7	0x07	item	Armor Magnetizer		measured
+8	0x08	pack	Levitator		measured
+9	0x09	weapon	Clank Zapper	2:Clank Shocker	measured
+10	0x0A	weapon	OmniWrench		measured
+12	0x0C	weapon	Bomb Glove	2:Mega Bomb Glove	measured
+13	0x0D	gadget	Swingshot		measured
+14	0x0E	weapon	Visibomb Gun	2:Mega Visibomb	measured
+16	0x10	weapon	Sheepinator	2:Black Sheepinator, 3:Sheepinator, 4:Black Sheepinator	measured
+17	0x11	weapon	Decoy Glove	2:Mega Decoy	measured
+18	0x12	weapon	Tesla Claw	2:Mega Tesla Claw	measured
+19	0x13	feet	Gravity Boots		measured
+20	0x14	feet	Grindboots		measured
+21	0x15	feet	Glider		measured
+22	0x16	weapon	Chopper	2:Multi-Star, 3:Mega Multi-Star, 4:Ultra Multi-Star	measured
+23	0x17	weapon	Pulse Rifle	2:Vaporizer, 3:Mega Vaporizer, 4:Ultra Vaporizer	measured
+24	0x18	weapon	Seeker Gun	2:HK22 Gun, 3:Mega HK22 Gun, 4:Ultra HK22 Gun	measured
+25	0x19	weapon	Hoverbomb Gun	2:Tetrabomb Gun, 3:Mega Tetrabomb Gun, 4:Ultra Tetrabomb Gun	measured
+26	0x1A	weapon	Blitz Gun	2:Blitz Cannon, 3:Mega Blitz Cannon, 4:Ultra Blitz Cannon	measured
+27	0x1B	weapon	Minirocket Tube	2:Megarocket Cannon, 3:Mega Mega Rocket, 4:Ultra Mega Rocket	measured
+28	0x1C	weapon	Plasma Coil	2:Plasma Storm, 3:Mega Plasma Storm, 4:Ultra Plasma Storm	measured
+29	0x1D	weapon	Lava Gun	2:Meteor Gun, 3:Mega Meteor Gun, 4:Ultra Meteor Gun	measured
+30	0x1E	weapon	Lancer	2:Heavy Lancer, 3:Mega Heavy Lancer, 4:Ultra Heavy Lancer	measured
+31	0x1F	weapon	Synthenoid	2:Kilonoid, 3:Mega Kilonoid, 4:Ultra Kilonoid	measured
+32	0x20	weapon	Spiderbot Glove	2:Tankbot Glove, 3:Mega Tankbot Glove, 4:Ultra Tankbot Glove	measured
+36	0x24	gadget	Dynamo		measured
+37	0x25	weapon	Bouncer	2:Heavy Bouncer, 3:Mega Heavy Bouncer, 4:Ultra Heavy Bouncer	measured
+38	0x26	gadget	Electrolyzer		measured
+39	0x27	gadget	Thermanator		measured
+41	0x29	weapon	Miniturret Glove	2:Megaturret Glove, 3:Mega Megaturret, 4:Ultra Megaturret	measured
+42	0x2A	weapon	Gravity Bomb	2:Mini-Nuke, 3:Mega Mini-Nuke, 4:Ultra Mini-Nuke	measured
+43	0x2B	weapon	Zodiac		measured
+44	0x2C	weapon	RYNO II		measured
+45	0x2D	weapon	Shield Charger	2:Tesla Barrier, 3:Mega Tesla Barrier, 4:Ultra Tesla Barrier	measured
+46	0x2E	gadget	Tractor Beam		measured
+47	0x2F	head	Megacorp Helmet		measured
+48	0x30	head	Biker Helmet		measured
+49	0x31	gadget	Qwark Statuette		measured
+50	0x32	item	Box Breaker		measured
+51	0x33	gadget	Infiltrator		measured
+52	0x34	feet	Grindboots		measured
+53	0x35	weapon	Walloper	2:Mega Walloper	measured
+54	0x36	feet	Charge Boots		measured
+55	0x37	gadget	Hypnomatic		measured

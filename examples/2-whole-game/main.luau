@@ -1,0 +1,1 @@
+-- Nothing to run: this mod is its glyphs (assets/icon-glyphs). A mod needs a library or a script.

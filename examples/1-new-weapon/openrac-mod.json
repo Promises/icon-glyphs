@@ -1,0 +1,12 @@
+{
+  "format": 2,
+  "id": "laser-pistol",
+  "name": "Laser Pistol",
+  "version": "1.0.0",
+  "author": "A. Modder",
+  "description": "An example: a mod with one new weapon and the glyph for it.",
+  "license": "MIT",
+  "api": "1.20",
+  "games": { "rac1": ["pal", "ntsc"] },
+  "assets": "assets"
+}

@@ -1,0 +1,14 @@
+{
+  "format": 2,
+  "id": "rac1-glyphs",
+  "name": "Ratchet & Clank glyphs",
+  "version": "1.0.0",
+  "author": "Henning Berge",
+  "description": "An example: a glyph for every item of one game, and nothing else.",
+  "license": "GPL-2.0-or-later",
+  "type": "script",
+  "scripts": ["main.luau"],
+  "api": "1.20",
+  "games": { "rac1": ["pal", "ntsc"] },
+  "assets": "assets"
+}

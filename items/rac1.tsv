@@ -1,0 +1,38 @@
+# Ratchet & Clank. Level 2: the gold version. Items 1 and 36 are what mods register weapons as.
+# item	hex	category	name	names at later levels	stands
+1	0x01		(a mod's weapon)		read
+2	0x02	pack	Heli-Pack		read
+3	0x03	pack	Thruster-Pack		read
+4	0x04	pack	Hydro-Pack		read
+5	0x05	head	Sonic Summoner		read
+6	0x06	head	O2 Mask		read
+7	0x07	head	Pilot's Helmet		read
+8	0x08	weapon	OmniWrench		read
+9	0x09	weapon	Suck Cannon	2:Gold Suck Cannon	read
+10	0x0A	weapon	Bomb Glove	2:Gold Bomb Glove	read
+11	0x0B	weapon	Devastator	2:Gold Devastator	read
+12	0x0C	gadget	Swingshot		read
+13	0x0D	weapon	Visibomb Gun		read
+14	0x0E	weapon	Taunter		read
+15	0x0F	weapon	Blaster	2:Gold Blaster	read
+16	0x10	weapon	Pyrocitor	2:Gold Pyrocitor	read
+17	0x11	weapon	Mine Glove	2:Gold Mine Glove	read
+18	0x12	weapon	Walloper		read
+19	0x13	weapon	Tesla Claw	2:Gold Tesla Claw	read
+20	0x14	weapon	Glove of Doom	2:Gold Glove of Doom	read
+21	0x15	weapon	Morph-o-Ray	2:Gold Morph-o-Ray	read
+22	0x16	gadget	Hydrodisplacer		read
+23	0x17	weapon	R.Y.N.O.		read
+24	0x18	weapon	Drone Device		read
+25	0x19	weapon	Decoy Glove	2:Gold Decoy Glove	read
+26	0x1A	gadget	Trespasser		read
+27	0x1B	gadget	Metal Detector		read
+28	0x1C	feet	Magneboots		read
+29	0x1D	feet	Grindboots		read
+30	0x1E	item	Hoverboard		read
+31	0x1F	gadget	Hologuise		read
+32	0x20	gadget	PDA		read
+33	0x21	item	Map-o-Matic		read
+34	0x22	item	Bolt Grabber		read
+35	0x23	item	Persuader		read
+36	0x24		(a mod's weapon)		read
