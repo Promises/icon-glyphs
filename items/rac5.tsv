@@ -1,26 +1,26 @@
-# Size Matters. Level: 1 to 8 (the game keeps 1 as 0); 4 is the transformed weapon, 5 to 8 the Titan. DRAFT NAMES: the numbers are the game's, the names were matched by hand and are to be checked on the disc.
-# item	hex	category	name	names at later levels	stands
-1	0x01	weapon	OmniWrench		name not checked
-2	0x02	weapon	Lacerator		name not checked
-3	0x03	weapon	Concussion Gun		name not checked
-4	0x04	weapon	Acid Bomb Glove		name not checked
-5	0x05	weapon	Agents of Doom		name not checked
-6	0x06	weapon	Bee Mine Glove		name not checked
-7	0x07	weapon	Static Barrier		name not checked
-8	0x08	weapon	Shock Rocket		name not checked
-9	0x09	weapon	Sniper Mine		name not checked
-10	0x0A	weapon	Scorcher		name not checked
-11	0x0B	weapon	Laser Tracer		name not checked
-12	0x0C	weapon	Suck Cannon		name not checked
-13	0x0D	weapon	Mootator		name not checked
-14	0x0E	weapon	Mini-Turret Glove		name not checked
-15	0x0F	weapon	RYNO		name not checked
-16	0x10	gadget	Hypershot		name not checked
-17	0x11	gadget	Sprout-O-Matic		name not checked
-18	0x12	gadget	Polarizer		name not checked
-19	0x13	gadget	PDA		name not checked
-20	0x14	gadget	Shrink Ray		name not checked
-21	0x15	item	Bolt Grabber		name not checked
-22	0x16		?		unknown
-23	0x17	item	Map-O-Matic		name not checked
-24	0x18	item	Box Breaker		name not checked
+# Size Matters. Level: 1 to 8 (the game keeps 1 as 0), the RYNO 1 to 4. 2 and 3 are V.2 and V.3, 4 is the transformed weapon with a name of its own, 5 to 8 the Titan of that one. Names as the NTSC-U disc's English texts have them.
+# item	hex	category	name	names at later levels	stands (number of the text in HUD/LOCALDAT.BIN that the game's item table names for it)
+1	0x01	weapon	OmniWrench 10K		text 0x64
+2	0x02	weapon	Lacerator	2:Lacerator V.2, 3:Lacerator V.3, 4:Dual Lacerators, 5:Titan Dual Lacerators, 6:Titan Dual Lacerators V.2, 7:Titan Dual Lacerators V.3, 8:Titan Dual Lacerators V.4	texts 0x28 to 0x2B; 5 to 8: 0x319 to 0x31C round 0x2B
+3	0x03	weapon	Concussion Gun	2:Concussion Gun V.2, 3:Concussion Gun V.3, 4:Concussion Cannon, 5:Titan Concussion Cannon, 6:Titan Concussion Cannon V.2, 7:Titan Concussion Cannon V.3, 8:Titan Concussion Cannon V.4	texts 0x34 to 0x37; 5 to 8: 0x319 to 0x31C round 0x37
+4	0x04	weapon	Acid Bomb Glove	2:Acid Bomb Glove V.2, 3:Acid Bomb Glove V.3, 4:Acid Detonator, 5:Titan Acid Detonator, 6:Titan Acid Detonator V.2, 7:Titan Acid Detonator V.3, 8:Titan Acid Detonator V.4	texts 0x2C to 0x2F; 5 to 8: 0x319 to 0x31C round 0x2F
+5	0x05	weapon	Agents of Doom	2:Agents of Doom V.2, 3:Agents of Doom V.3, 4:Agents of Dread, 5:Titan Agents of Dread, 6:Titan Agents of Dread V.2, 7:Titan Agents of Dread V.3, 8:Titan Agents of Dread V.4	texts 0x30 to 0x33; 5 to 8: 0x319 to 0x31C round 0x33
+6	0x06	weapon	Bee Mine Glove	2:Bee Mine Glove V.2, 3:Bee Mine Glove V.3, 4:Killer Bee Mine, 5:Titan Killer Bee Mine, 6:Titan Killer Bee Mine V.2, 7:Titan Killer Bee Mine V.3, 8:Titan Killer Bee Mine V.4	texts 0x3C to 0x3F; 5 to 8: 0x319 to 0x31C round 0x3F
+7	0x07	weapon	Static Barrier	2:Static Barrier V.2, 3:Static Barrier V.3, 4:Repulser Field, 5:Titan Repulser Field, 6:Titan Repulser Field V.2, 7:Titan Repulser Field V.3, 8:Titan Repulser Field V.4	texts 0x44 to 0x47; 5 to 8: 0x319 to 0x31C round 0x47
+8	0x08	weapon	Shock Rocket	2:Shock Rocket V.2, 3:Shock Rocket V.3, 4:Electro Rocket, 5:Titan Electro Rocket, 6:Titan Electro Rocket V.2, 7:Titan Electro Rocket V.3, 8:Titan Electro Rocket V.4	texts 0x48 to 0x4B; 5 to 8: 0x319 to 0x31C round 0x4B
+9	0x09	weapon	Sniper Mine	2:Sniper Mine V.2, 3:Sniper Mine V.3, 4:Deadeye Mine, 5:Titan Deadeye Mine, 6:Titan Deadeye Mine V.2, 7:Titan Deadeye Mine V.3, 8:Titan Deadeye Mine V.4	texts 0x40 to 0x43; 5 to 8: 0x319 to 0x31C round 0x43
+10	0x0A	weapon	Scorcher	2:Scorcher V.2, 3:Scorcher V.3, 4:Incinerator, 5:Titan Incinerator, 6:Titan Incinerator V.2, 7:Titan Incinerator V.3, 8:Titan Incinerator V.4	texts 0x38 to 0x3B; 5 to 8: 0x319 to 0x31C round 0x3B
+11	0x0B	weapon	Laser Tracer	2:Laser Tracer V.2, 3:Laser Tracer V.3, 4:Optical Maser Array, 5:Titan Optical Maser Array, 6:Titan Optical Maser Array V.2, 7:Titan Optical Maser Array V.3, 8:Titan Optical Maser Array V.4	texts 0x50 to 0x53; 5 to 8: 0x319 to 0x31C round 0x53
+12	0x0C	weapon	Suck Cannon	2:Suck Cannon V.2, 3:Suck Cannon V.3, 4:Vortex Cannon, 5:Titan Vortex Cannon, 6:Titan Vortex Cannon V.2, 7:Titan Vortex Cannon V.3, 8:Titan Vortex Cannon V.4	texts 0x4C to 0x4F; 5 to 8: 0x319 to 0x31C round 0x4F
+13	0x0D	weapon	Mootator	2:Mootator V.2, 3:Mootator V.3, 4:Armoogeddon, 5:Titan Armoogeddon, 6:Titan Armoogeddon V.2, 7:Titan Armoogeddon V.3, 8:Titan Armoogeddon V.4	texts 0x54 to 0x57; 5 to 8: 0x319 to 0x31C round 0x57
+14	0x0E	weapon	Mini Turret		text 0x58; the game's table gives it one level, though texts 0x59 to 0x5B are "Mini Turret V.2" to "V.4"
+15	0x0F	weapon	RYNO	2:RYNO V.2, 3:RYNO V.3, 4:RYNOCERATOR	texts 0x60 to 0x63; four levels, no Titan
+16	0x10	gadget	Hypershot		text 0x67
+17	0x11	gadget	Sprout-O-Matic		text 0x68
+18	0x12	gadget	Polarizer		text 0x69
+19	0x13	gadget	PDA		text 0x6A
+20	0x14	gadget	Shrink Ray		text 0x70
+21	0x15	item	Bolt Grabber		text 0x72
+22	0x16	feet	Grind Boots		text 0x6E
+23	0x17	item	Map-O-Matic		text 0x71
+24	0x18	item	Box Breaker		text 0x73

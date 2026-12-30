@@ -93,6 +93,7 @@ What kind of thing it is, so that a reader can group or colour items without a l
 | `pack` | On the back: Heli-Pack, Levitator |
 | `head` | Helmets and masks |
 | `feet` | Boots |
+| `hands` | Gloves worn as armour. A weapon that is a glove is a `weapon`. |
 | `suit` | Armour and suits |
 | `item` | All else: maps, keys, bolt grabbers, moves |
 
@@ -113,6 +114,8 @@ What the games count or show but do not number as items. Names are lower case, w
 | `omega-mod-napalm`, `-time-bomb`, `-freeze`, `-mini-bomb`, `-morphing`, `-brainwash`, `-acid`, `-shock` | rac4 |
 
 The list is open: use a new name when you need one, and a reader that does not ask for it never sees it.
+A thing may have a `category` like an item. Its `name` is the game's own word for it where there is one, and a
+plain description where there is none.
 A reader that wants a weapon's ammunition asks for `ammo` with the item, and then for `ammo` alone.
 
 ### Levels
@@ -137,7 +140,8 @@ games themselves mostly do.
 | `rac2` | V1 to V4 | 2, and a word in front at 3 and 4 |
 | `rac3` | V1 to V8 (the RY3NO V5) | 5, and a word in front from 6 |
 | `rac4` | V1 to V99 | 10 and 11 |
-| `rac5`, `rac6` | 1 to 8: 4 is the transformed weapon, 5 and up the Titan | on the disc, not checked |
+| `rac5` | 1 to 8: 2 and 3 are V.2 and V.3, 4 the transformed weapon, 5 to 8 the Titan. The RYNO has 4, the last the RYNOCERATOR | every level |
+| `rac6` | 1 to 8: 4 is the transformed weapon, 5 and up the Titan | on the disc, not checked |
 
 **A drawing by level and a colour by level are two things.** In Going Commando the picture stays the same
 and its colour tells the version. So the pack has one `glyph`, and the reader, who knows the level, picks
@@ -271,8 +275,9 @@ How far the tables can be trusted (the last column in `items/` says it for each 
 - `rac2` and `rac3` were read out of the running games: `rac2` on NTSC-U, `rac3` on PAL. The other disc
   was not compared; the numbers should be the same.
 - `rac1` and `rac4` are from OpenRAC's sources. The names of `rac4`'s weapons at 10 and 11 are missing.
-- `rac5` and `rac6` have the right numbers, but the names were matched by hand and are **not checked**.
-  15 items of `rac6` and one of `rac5` have no name yet (`?`).
+- `rac5` was read from the NTSC-U disc's own item table and English texts.
+- `rac6` has the right numbers, but the names were matched by hand and are **not checked**. 15 of its items
+  have no name yet (`?`).
 
 ## Format 1
 
