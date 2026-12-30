@@ -167,10 +167,12 @@ one of these names, letter for letter. A reader that does not know the name take
 
 ### Hints
 
-`hints` are for every reader. One is defined so far:
+`hints` are for every reader. Two are defined so far:
 
 - `wrap`: where a long name may break, marked with `|`: `"Hydro-|displacer"`. Use it only when the shown
   name is this text without the `|`, or also without a hyphen just before it.
+- `colour`: the colour this glyph is meant to have, `"#RRGGBB"`. Meant for [layers](#layers), whose colours belong
+  together. A reader may use its own instead, and needs one anyway, for a glyph without the hint.
 
 `readers` holds what only one reader understands, under its mod's id. The Spiral Weapon Wheel reads its
 colours there. Others leave the block alone:
@@ -254,6 +256,9 @@ draws over each other, each in its own colour. For that they must keep their com
 - Leave `crop` out for all else. A cropped glyph fills its place whatever room its drawing has around it,
   so glyphs from different packs come out equally large.
 - A pack may replace one layer alone, so keep to the view box and place of the layers you replace.
+- A pack may also have a whole glyph (`order-attack`) and no layers of it. A reader that knows layers of an item
+  compares whose they are (`from`): when the whole glyph is from another pack than its layers, the whole glyph
+  counts, in one colour.
 - A reader from before this field crops these glyphs too.
 
 ## Which glyph counts
@@ -352,7 +357,9 @@ icon_glyphs_who(packs, &ask, line, sizeof line); /* the line for the log */
 ```
 
 `icon_glyphs_picture.h` and `.cpp` are a separate part: a glyph's file as white pixels with the
-strength as alpha, ready for OpenRAC's `overlay_image_create`. It needs nanosvg and stb_image.
+strength as alpha, ready for OpenRAC's `overlay_image_create`. It needs nanosvg and stb_image. One picture of
+256 points takes some 3 to 10 ms (measured on a Mac), so make them while a level loads or one a frame, not all
+at once when a wheel opens.
 `icon_glyphs_picture_crop(glyph.file, side, glyph.crop, rgba)` does as the entry says; `icon_glyphs_picture`
 always crops.
 
