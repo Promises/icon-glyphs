@@ -12,24 +12,25 @@ welcome as issues.
 | | |
 |---|---|
 | [`ICON_GLYPHS.md`](ICON_GLYPHS.md) | The format: where packs go, `icons.json`, how to draw a glyph, and which one counts |
+| [`packs/rac1`](packs/rac1) | 38 glyphs for Ratchet & Clank: 33 items and five other things |
 | [`packs/rac2`](packs/rac2) | 31 glyphs for Going Commando |
 | [`packs/rac3`](packs/rac3) | 29 glyphs for Up Your Arsenal |
 | [`items/`](items/) | The items of six games: number, name, category |
 | [`reader/`](reader/) | A reader with a C interface, and its test |
-| [`examples/`](examples/) | A mod with one new weapon, a pack for all of the first game, and a HUD that only reads |
+| [`examples/`](examples/) | A mod with one new weapon, a mod that is only glyphs, and a HUD that only reads |
 
 ## The glyphs
 
 SVG, in `currentColor`, so whoever shows them gives the colour. Some have weaker parts, set by `opacity`.
 
-They are new vector drawings that follow the games' own symbols closely, so that players know them at once.
-They are fan-made. No file from the games is in this repository.
+The first game's are original drawings. Those of the second and third are new vector drawings that follow the
+games' own symbols closely, so that players know them at once. All are fan-made. No file from the games is in this repository.
 
 ## Licence
 
-MIT, see [`LICENSE`](LICENSE). The first game's glyphs in `examples/2-whole-game` come from the
-[Spiral Weapon Wheel](https://github.com/Promises/openrac-spiral-weapon-wheel) and stay GPL-2.0-or-later; the terms
-are beside them.
+MIT, see [`LICENSE`](LICENSE). The first game's glyphs come from the
+[Spiral Weapon Wheel](https://github.com/Promises/openrac-spiral-weapon-wheel) and stay GPL-2.0-or-later: see
+[`packs/rac1/LICENSE-glyphs`](packs/rac1/LICENSE-glyphs).
 
 Ratchet & Clank belongs to Sony Interactive Entertainment. This project is not connected to Sony or Insomniac Games,
 and the MIT licence covers only the work done here.

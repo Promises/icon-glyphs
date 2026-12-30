@@ -16,7 +16,7 @@ This follows on from the Spiral Weapon Wheel's icon packs (format 1). Those stay
 | [`items/`](items/) | Every item of the six games: number, name, category, names at later levels |
 | [`reader/`](reader/) | A reader to copy into a mod (C interface), its test, and a helper that turns a glyph into pixels |
 | [`examples/`](examples/) | A mod with one new weapon; a glyph for every item of one game; a HUD that only reads |
-| [`packs/`](packs/) | Glyphs for Going Commando and Up Your Arsenal |
+| [`packs/`](packs/) | Glyphs for the first three games |
 
 ## Where packs go
 

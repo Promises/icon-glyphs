@@ -287,6 +287,9 @@ void test_examples(const fs::path& examples, const fs::path& wheel) {
     write("plugins/plugins.json", R"({"mods": [{"id": "rac1-glyphs", "enabled": true}, {"id": "laser-pistol", "enabled": true}]})");
     fs::copy(examples / "1-new-weapon", g_root / "plugins/laser-pistol", fs::copy_options::recursive);
     fs::copy(examples / "2-whole-game", g_root / "plugins/rac1-glyphs", fs::copy_options::recursive);
+    // The example takes its pack from packs/rac1, as its page says.
+    fs::create_directories(g_root / "plugins/rac1-glyphs/assets");
+    fs::copy(examples / "../packs/rac1", g_root / "plugins/rac1-glyphs/assets/icon-glyphs", fs::copy_options::recursive);
     const Packs p("rac1");
     CHECK(!logged("left out"));
     CHECK(p.from(36, "Laser Pistol") == "mod:laser-pistol" && p.from(36, "Another mod's gun").empty());

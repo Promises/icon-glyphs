@@ -1,5 +1,5 @@
-The glyphs in this folder (assets/glyphs/): the SVG drawings of Ratchet & Clank's items, and the
-icon pack's icons.json. They are original drawings by Henning Berge, made for this mod, not traced
+The glyphs in this folder (packs/rac1/): the SVG drawings of Ratchet & Clank's items, and the
+pack's icons.json. They are original drawings by Henning Berge, made for the Spiral Weapon Wheel, not traced
 from or derived from the game's pictures.
 
 Copyright (c) 2026 Henning Berge.
@@ -14,8 +14,7 @@ They are distributed in the hope that they will be useful, but WITHOUT ANY WARRA
 the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
 Public License for more details.
 
-The text of the GNU General Public License version 2 follows. Version 3, which the mod's code is
-under, is in the mod's LICENSE.
+The text of the GNU General Public License version 2 follows.
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991

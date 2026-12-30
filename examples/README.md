@@ -17,8 +17,8 @@ The weapon's own code is not here: this part is the same whatever the weapon doe
 
 ## 2. A glyph for every item of one game (`2-whole-game`)
 
-The Spiral Weapon Wheel's own drawings for `rac1`, moved to format 2: 33 items (all but the OmniWrench,
-which has no drawing yet) and five things. No line of code: `main.luau` is empty, because a mod needs a
+The pack [`packs/rac1`](../packs/rac1) as a mod: copy that folder to `assets/icon-glyphs`. It has 33 items (all but
+the OmniWrench, which has no drawing yet) and five things. No line of code: `main.luau` is empty, because a mod needs a
 script or a library.
 
 For the wheel itself, the pack would also say `"base": true`. Then it fills gaps, and any other pack
