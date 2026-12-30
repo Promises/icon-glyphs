@@ -2,7 +2,7 @@
   "format": 2,
   "name": "Ratchet & Clank glyphs",
   "author": "Henning Berge",
-  "license": "GPL-2.0-or-later (LICENSE-glyphs)",
+  "license": "MIT",
   "glyphs": [
     {"game": "rac1", "item": "0x02", "name": "Heli-Pack", "glyph": "glyphs/heli-pack.svg", "category": "pack"},
     {"game": "rac1", "item": "0x03", "name": "Thruster-Pack", "glyph": "glyphs/thruster-pack.svg", "category": "pack", "hints": {"wrap": "Thruster-|Pack"}},

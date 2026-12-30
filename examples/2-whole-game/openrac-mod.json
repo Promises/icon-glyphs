@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "Henning Berge",
   "description": "An example: a glyph for every item of one game, and nothing else.",
-  "license": "GPL-2.0-or-later",
+  "license": "MIT",
   "type": "script",
   "scripts": ["main.luau"],
   "api": "1.20",
