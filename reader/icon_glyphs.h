@@ -60,6 +60,8 @@ typedef struct icon_glyph {
     int32_t level;        /* the lowest level this glyph is for (1 when it is for all) */
     int32_t asked;        /* the level asked for, 1 or more: icon_glyphs_hint goes by it */
     const void* entry;    /* for icon_glyphs_hint */
+    int32_t crop;         /* 1: draw the shape alone, the room around it cut off. 0: draw the whole view box, so that
+                             glyphs with the same one lie over each other (icon_glyphs_picture_crop) */
 } icon_glyph;
 
 /* A line for the mod's log. */

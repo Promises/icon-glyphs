@@ -18,6 +18,11 @@ extern "C" {
  * Returns 1, or 0 for a file that cannot be read or has no shape (then: as if no pack had it). */
 int icon_glyphs_picture(const char* file, int side, uint8_t* rgba);
 
+/* The same, and `crop` 0 keeps the room around the shape (icon_glyph.crop): the longer side of the SVG's
+ * view box, or of the PNG's whole picture, is `side`, and what is outside it is not drawn. Glyphs with
+ * the same view box then lie over each other as they were drawn. `crop` 1 is icon_glyphs_picture. */
+int icon_glyphs_picture_crop(const char* file, int side, int crop, uint8_t* rgba);
+
 #ifdef __cplusplus
 }
 #endif

@@ -66,8 +66,9 @@ script to load (`examples/2-whole-game`).
 | `thing` | Something that is not an item. See [Things](#things). An entry has an `item`, a `thing` or both. |
 | `glyph` | The drawing: an `.svg` or `.png` inside the pack's folder, with `/` between folders. Required. |
 | `name` | The item's name, in English. |
+| `crop` | `false`: the drawing keeps its whole view box, for [layers](#layers). Without it `true`: the room around the shape is cut off. |
 | `category` | See [Categories](#categories). |
-| `levels` | Other drawings, names or hints at later levels. See [Levels](#levels). |
+| `levels` | Other drawings, names, hints or `crop` at later levels. See [Levels](#levels). |
 | `only_if_name` | A list of names. See [New weapons](#new-weapons-that-share-a-number). |
 | `hints` | Values any reader may use. See [Hints](#hints). |
 | `readers` | Values for one reader each, by its mod's id. |
@@ -128,8 +129,8 @@ One item keeps one number while it is upgraded, so it has one entry. `glyph` and
  "levels": [{"from": 5, "glyph": "shock-cannon.svg", "name": "Shock Cannon"}]}
 ```
 
-A reader takes the highest `from` that is not above the item's level. A level without a `glyph` or
-without a `name` keeps the one before it. Without `levels`, one drawing is for all, which is what the
+A reader takes the highest `from` that is not above the item's level. A level without a `glyph`,
+a `name` or a `crop` keeps the one before it. Without `levels`, one drawing is for all, which is what the
 games themselves mostly do.
 
 **Level 1 is the item as first owned**, whatever the game's memory counts from:
@@ -193,7 +194,8 @@ Two formats, both full ones: a reader takes both.
 **SVG**, recommended: sharp at any size, and small.
 
 - As many `<path>` elements as the drawing needs, each `fill="currentColor"`.
-- A `viewBox` of any size. The reader crops the drawing to its shape, so room around it is not kept.
+- A `viewBox` of any size. The reader crops the drawing to its shape, so room around it is not
+  kept, unless the entry says [`"crop": false`](#layers).
 - `fill-rule="evenodd"` or the default.
 - `opacity` (or `fill-opacity`) on a path: its **strength**, from 0 to 1.
 - Not used: masks, clip paths, filters, gradients, text, `<use>` and pictures inside. Flatten a drawing
@@ -218,6 +220,37 @@ one colour and **keeps the strengths**: it multiplies its own opacity with them,
 to on and off.
 
 Draw no colour, shadow, outline or frame: those are the reader's. It should still be clear at 24 pixels.
+
+### Layers
+
+One glyph has one colour. A symbol in two, such as a face on a coloured ball, is two glyphs that a reader
+draws over each other, each in its own colour. For that they must keep their common place, so both say
+`"crop": false`, and both drawings have **the same `viewBox`** (PNGs: the same size):
+
+```json
+{"game": "rac5", "thing": "order-attack-back", "glyph": "order-attack-back.svg", "crop": false},
+{"game": "rac5", "thing": "order-attack", "glyph": "order-attack.svg", "crop": false}
+```
+
+```xml
+<!-- order-attack-back.svg: the ball -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path fill="currentColor" d="M128 8a120 120 0 1 0 0 240a120 120 0 1 0 0-240z"/>
+</svg>
+<!-- order-attack.svg: the face, in the ball's middle -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path fill="currentColor" d="M76 84h32v44h-32zM148 84h32v44h-32zM76 160h104v24h-104z"/>
+</svg>
+```
+
+- With `false`, the view box (a PNG: the whole picture) is fitted to the reader's square, its longer side
+  to the square's side, in the middle. What lies outside the view box is not drawn.
+- The reader draws both on the same square, the back one first. The glyphs do not say that they belong
+  together: here the reader knows both names, and a glyph alone is still a whole glyph.
+- Leave `crop` out for all else. A cropped glyph fills its place whatever room its drawing has around it,
+  so glyphs from different packs come out equally large.
+- A pack may replace one layer alone, so keep to the view box and place of the layers you replace.
+- A reader from before this field crops these glyphs too.
 
 **Only your own drawings, or ones whose licence lets you.** Nothing taken from the games: no icon off
 the disc, and none put through a tracing program. A new drawing that follows a game's symbol, so that
@@ -313,13 +346,15 @@ icon_glyphs* packs = icon_glyphs_open(&where, log_line, NULL);
 icon_glyphs_ask ask = {sizeof ask, 39, NULL, 5, "Shock Cannon"}; /* item, thing, level, shown name */
 icon_glyph glyph = {sizeof glyph};
 if (icon_glyphs_find(packs, &ask, &glyph)) {
-    /* glyph.file, .name, .category, .pack, .from, .author, .license */
+    /* glyph.file, .name, .category, .pack, .from, .author, .license, .crop */
 }
 icon_glyphs_who(packs, &ask, line, sizeof line); /* the line for the log */
 ```
 
 `icon_glyphs_picture.h` and `.cpp` are a separate part: a glyph's file as white pixels with the
 strength as alpha, ready for OpenRAC's `overlay_image_create`. It needs nanosvg and stb_image.
+`icon_glyphs_picture_crop(glyph.file, side, glyph.crop, rgba)` does as the entry says; `icon_glyphs_picture`
+always crops.
 
 The test (`icon_glyphs_test.cpp`) builds with a compiler alone:
 

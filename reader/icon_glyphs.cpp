@@ -5,6 +5,7 @@
 #include "icon_glyphs.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -358,6 +359,7 @@ struct Pack {
 struct Level {
     int from = 1;
     std::string file, name;  // "": as the level below has it
+    int crop = -1;           // -1: as the level below has it
 };
 
 struct Hint {
@@ -393,6 +395,16 @@ void read_hints(const Json& v, int from, std::vector<Hint>& out) {
             read_block(&block, reader, from, out);
         }
     }
+}
+
+// "crop": -1 when it is not there. False when it is no truth value.
+bool read_crop(const Json& v, int& out) {
+    const Json* const crop = v.find("crop");
+    if (crop == nullptr) {
+        return true;
+    }
+    out = crop->text == "true" ? 1 : 0;
+    return crop->kind == Json::Kind::Bool;
 }
 
 std::string hex(int item) {
@@ -434,7 +446,7 @@ struct icon_glyphs {
                 say("icon-glyphs: " + of_game + "/" + name + ": left out (its name is not an item in hexadecimal)");
                 continue;
             }
-            entry.levels.push_back({1, of_game + "/" + name, ""});
+            entry.levels.push_back({1, of_game + "/" + name, "", 1});
             out.push_back(std::move(entry));
         }
     }
@@ -473,6 +485,10 @@ struct icon_glyphs {
             return false;
         }
         first.name = v.string("name");
+        if (!old && !read_crop(v, first.crop)) {
+            why = "its \"crop\" is not true or false";
+            return false;
+        }
         out.levels.push_back(first);
         out.category = v.string("category");
         if (const Json* const only = v.find("only_if_name")) {
@@ -516,6 +532,10 @@ struct icon_glyphs {
                     return false;
                 }
                 level.name = l.string("name");
+                if (!read_crop(l, level.crop)) {
+                    why = "a level's \"crop\" is not true or false";
+                    return false;
+                }
                 read_hints(l, level.from, out.hints);
                 out.levels.push_back(level);
             }
@@ -742,6 +762,7 @@ int icon_glyphs_find(const icon_glyphs* packs, const icon_glyphs_ask* ask, icon_
         g.file = g.name = "";
         g.level = 1;
         g.asked = std::max(a.level, 1);
+        g.crop = 1;
         for (const Level& l : e->levels) {
             if (l.from > g.asked) {
                 break;
@@ -752,6 +773,9 @@ int icon_glyphs_find(const icon_glyphs* packs, const icon_glyphs_ask* ask, icon_
             }
             if (!l.name.empty()) {
                 g.name = l.name.c_str();
+            }
+            if (l.crop >= 0) {
+                g.crop = l.crop;
             }
         }
         g.category = e->category.c_str();
@@ -801,7 +825,8 @@ int icon_glyphs_who(const icon_glyphs* packs, const icon_glyphs_ask* ask, char* 
 }
 
 const char* icon_glyphs_hint(const icon_glyph* glyph, const char* reader, const char* key) {
-    if (glyph == nullptr || glyph->size < sizeof(icon_glyph) || glyph->entry == nullptr || key == nullptr) {
+    // A caller from before a later member has a smaller structure: `entry` is all this needs.
+    if (glyph == nullptr || glyph->size < offsetof(icon_glyph, entry) + sizeof(glyph->entry) || glyph->entry == nullptr || key == nullptr) {
         return nullptr;
     }
     const Hint* best = nullptr;

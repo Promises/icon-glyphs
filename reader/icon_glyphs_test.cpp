@@ -5,6 +5,7 @@
 #include "icon_glyphs_picture.h"
 #endif
 
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -158,7 +159,90 @@ void test_colour_by_level() {
     }
 }
 
+void test_crop() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
+    add("plugins/m/icon-glyphs", pack(R"(
+        {"game": "rac5", "thing": "order-attack", "glyph": "a.svg", "crop": false},
+        {"game": "rac5", "item": 1, "glyph": "a.svg"},
+        {"game": "rac5", "item": 2, "glyph": "a.svg", "crop": true},
+        {"game": "rac5", "item": 3, "glyph": "a.svg", "crop": false,
+         "levels": [{"from": 6, "glyph": "a.svg"}, {"from": 2, "glyph": "b.svg"}, {"from": 4, "crop": true}]},
+        {"game": "rac5", "item": 4, "glyph": "a.svg", "crop": "false"},
+        {"game": "rac5", "item": 5, "glyph": "a.svg", "levels": [{"from": 2, "crop": 0}]})"));
+    write("plugins/m/spiral-wheel-icons/icons.json", R"({"format": 1, "icons": [{"game": "rac5", "item": 6, "glyph": "a.svg", "crop": false}]})");
+    write("plugins/m/spiral-wheel-icons/a.svg", "x");
+    write("icon-glyphs/rac5/07.svg", "x");
+    const Packs p("rac5");
+    CHECK(p.find(-1, 1, nullptr, "order-attack").crop == 0);
+    CHECK(p.find(1).crop == 1 && p.find(2).crop == 1);
+    // A level that does not say keeps the one before, with a drawing of its own too.
+    CHECK(p.find(3).crop == 0 && p.find(3, 2).crop == 0 && ends(p.find(3, 2).file, "b.svg"));
+    CHECK(p.find(3, 4).crop == 1 && p.find(3, 9).crop == 1);
+    CHECK(p.from(4).empty() && p.from(5).empty() && logged("its \"crop\" is not") && logged("a level's \"crop\" is not"));
+    // Format 1 has no such field, and plain files have no fields.
+    CHECK(p.from(6) == "mod:m" && p.find(6).crop == 1 && p.from(7) == "player:icon-glyphs" && p.find(7).crop == 1);
+}
+
+// A caller built when icon_glyph ended at `entry`.
+void test_smaller_glyph() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
+    add("plugins/m/icon-glyphs", pack(R"({"game": "rac3", "item": 39, "glyph": "a.svg", "crop": false, "hints": {"wrap": "x"}})"));
+    const Packs p;
+    const icon_glyphs_ask ask = {sizeof ask, 39, nullptr, 1, nullptr};
+    icon_glyph g = {};
+    g.size = static_cast<uint32_t>(offsetof(icon_glyph, crop));
+    g.crop = 77;
+    CHECK(icon_glyphs_find(p.p, &ask, &g) == 1 && g.crop == 77);
+    const char* const wrap = icon_glyphs_hint(&g, nullptr, "wrap");
+    CHECK(wrap != nullptr && std::string(wrap) == "x");
+}
+
 #if defined(ICON_GLYPHS_TEST_PICTURE)
+// "crop": false keeps the view box: an SVG and a PNG of the same picture, two layers of one, and what
+// lies outside of it.
+void test_whole_picture(const fs::path& testdata) {
+    constexpr int side = 60;  // the view box is 60 x 40 on it, from row 10
+    std::vector<unsigned char> rgba(side * side * 4);
+    const auto alpha = [&rgba](int x, int y) { return static_cast<int>(rgba[static_cast<std::size_t>((y * side + x) * 4 + 3)]); };
+    const auto near = [](int a, int b) { return a >= b - 2 && a <= b + 2; };
+    const auto draw = [&rgba](const fs::path& file, int crop) { return icon_glyphs_picture_crop(file.u8string().c_str(), side, crop, rgba.data()) == 1; };
+    // The box of all that is drawn, as "x0 y0 x1 y1".
+    const auto box = [&alpha] {
+        int x0 = side, y0 = side, x1 = -1, y1 = -1;
+        for (int y = 0; y < side; ++y) {
+            for (int x = 0; x < side; ++x) {
+                if (alpha(x, y) > 40) {
+                    x0 = x < x0 ? x : x0;
+                    y0 = y < y0 ? y : y0;
+                    x1 = x > x1 ? x : x1;
+                    y1 = y > y1 ? y : y1;
+                }
+            }
+        }
+        return std::to_string(x0) + " " + std::to_string(y0) + " " + std::to_string(x1) + " " + std::to_string(y1);
+    };
+    for (const char* file : {"layer.svg", "layer.png"}) {
+        CHECK(draw(testdata / file, 0) && box() == "40 20 49 29" && near(alpha(45, 25), 153));
+        CHECK(draw(testdata / file, 1) && box() == "0 0 59 59" && near(alpha(30, 30), 153));
+        const std::vector<unsigned char> cropped = rgba;
+        CHECK(icon_glyphs_picture((testdata / file).u8string().c_str(), side, rgba.data()) == 1 && rgba == cropped);
+    }
+    // A face and the ball behind it: the face stays in the ball's middle.
+    const std::string open = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path fill=\"currentColor\" d=\"";
+    write("ball.svg", open + "M10 10h100v100h-100z\"/></svg>");
+    write("face.svg", open + "M40 50h40v20h-40z\"/></svg>");
+    CHECK(draw(g_root / "ball.svg", 0) && box() == "5 5 54 54");
+    CHECK(draw(g_root / "face.svg", 0) && box() == "20 25 39 34");
+    // Beyond the view box nothing is drawn, on the side that has room for it either.
+    write("beyond.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 40\"><path fill=\"currentColor\" d=\"M-9 30h99v99h-99z\"/></svg>");
+    CHECK(draw(g_root / "beyond.svg", 0) && box() == "0 40 59 49");
+    // Nothing in the view box: no glyph.
+    write("nothing.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 40\"><path fill=\"currentColor\" d=\"M0 45h60v9h-60z\"/></svg>");
+    CHECK(!draw(g_root / "nothing.svg", 0));
+}
+
 // One drawing in three strengths, as SVG (three paths, one with an even-odd hole, a view box of its
 // own size and origin) and as PNG: the same pixels.
 void test_strengths(const fs::path& testdata) {
@@ -343,7 +427,10 @@ int main(int argc, char** argv) {
     g_root = fs::temp_directory_path() / fs::u8path("icon-glyphs-test-\xC3\xA9");
     test_entries();
     test_colour_by_level();
+    test_crop();
+    test_smaller_glyph();
 #if defined(ICON_GLYPHS_TEST_PICTURE)
+    test_whole_picture(fs::path(argv[1]).parent_path() / "reader/testdata");
     test_strengths(fs::path(argv[1]).parent_path() / "reader/testdata");
 #endif
     test_order();

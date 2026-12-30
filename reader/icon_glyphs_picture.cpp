@@ -45,6 +45,7 @@ constexpr int kLargestSide = 4096;
 struct Shape {
     int width = 0, height = 0;
     std::vector<unsigned char> alpha;
+    float view_width = 0.0f, view_height = 0.0f;  // the view box in it, from its top left
     unsigned char at(int x, int y) const {
         return x < 0 || y < 0 || x >= width || y >= height
                    ? static_cast<unsigned char>(0)
@@ -56,6 +57,8 @@ Shape shape(const unsigned char* rgba, int width, int height) {
     Shape s;
     s.width = width;
     s.height = height;
+    s.view_width = static_cast<float>(width);
+    s.view_height = static_cast<float>(height);
     s.alpha.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height));
     for (std::size_t i = 0; i < s.alpha.size(); ++i) {
         s.alpha[i] = rgba[i * 4 + 3];
@@ -75,9 +78,11 @@ bool from_svg(std::vector<char> text, int side, Shape& out) {
         return false;
     }
     std::vector<unsigned char> rgba(static_cast<std::size_t>(side) * static_cast<std::size_t>(side) * 4);
-    nsvgRasterize(raster.get(), image.get(), 0.0f, 0.0f, static_cast<float>(side) / std::max(image->width, image->height), rgba.data(), side,
-                  side, side * 4);
+    const float scale = static_cast<float>(side) / std::max(image->width, image->height);
+    nsvgRasterize(raster.get(), image.get(), 0.0f, 0.0f, scale, rgba.data(), side, side, side * 4);
     out = shape(rgba.data(), side, side);
+    out.view_width = image->width * scale;
+    out.view_height = image->height * scale;
     return true;
 }
 
@@ -99,7 +104,9 @@ bool from_png(const std::vector<char>& bytes, Shape& out) {
 
 }  // namespace
 
-extern "C" int icon_glyphs_picture(const char* file, int side, uint8_t* rgba) {
+extern "C" int icon_glyphs_picture(const char* file, int side, uint8_t* rgba) { return icon_glyphs_picture_crop(file, side, 1, rgba); }
+
+extern "C" int icon_glyphs_picture_crop(const char* file, int side, int crop, uint8_t* rgba) {
     if (file == nullptr || rgba == nullptr || side < 1 || side > kLargestSide) {
         return 0;
     }
@@ -115,6 +122,16 @@ extern "C" int icon_glyphs_picture(const char* file, int side, uint8_t* rgba) {
         if (!(png ? from_png(bytes, s) : from_svg(bytes, std::min(side * 2, kLargestSide), s))) {
             return 0;
         }
+        if (crop == 0) {
+            // An SVG's drawing may go on below or beside its view box: that is not part of the picture.
+            for (int y = 0; y < s.height; ++y) {
+                for (int x = 0; x < s.width; ++x) {
+                    if (static_cast<float>(x) >= s.view_width || static_cast<float>(y) >= s.view_height) {
+                        s.alpha[static_cast<std::size_t>(y) * static_cast<std::size_t>(s.width) + static_cast<std::size_t>(x)] = 0;
+                    }
+                }
+            }
+        }
         int left = s.width, top = s.height, right = -1, bottom = -1;
         for (int y = 0; y < s.height; ++y) {
             for (int x = 0; x < s.width; ++x) {
@@ -129,11 +146,18 @@ extern "C" int icon_glyphs_picture(const char* file, int side, uint8_t* rgba) {
         if (right < left) {
             return 0;
         }
+        // What is fitted to the square: the shape, or the whole view box.
+        float from_x = static_cast<float>(left), from_y = static_cast<float>(top);
+        float width = static_cast<float>(right - left + 1), height = static_cast<float>(bottom - top + 1);
+        if (crop == 0) {
+            from_x = from_y = 0.0f;
+            width = s.view_width;
+            height = s.view_height;
+        }
         // Each pixel is the mean of the shape under it (4 x 4 points, each between its four neighbours).
-        const float width = static_cast<float>(right - left + 1), height = static_cast<float>(bottom - top + 1);
         const float step = std::max(width, height) / static_cast<float>(side);
-        const float x0 = static_cast<float>(left) + (width - step * static_cast<float>(side)) / 2.0f;
-        const float y0 = static_cast<float>(top) + (height - step * static_cast<float>(side)) / 2.0f;
+        const float x0 = from_x + (width - step * static_cast<float>(side)) / 2.0f;
+        const float y0 = from_y + (height - step * static_cast<float>(side)) / 2.0f;
         for (int y = 0; y < side; ++y) {
             for (int x = 0; x < side; ++x) {
                 float sum = 0.0f;

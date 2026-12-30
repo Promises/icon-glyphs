@@ -22,7 +22,7 @@ struct Strip {
     openrac::Mod* mod = nullptr;
     std::unique_ptr<icon_glyphs, decltype(&icon_glyphs_close)> packs{nullptr, &icon_glyphs_close};
     std::uint32_t slots = 0, gold = 0;     // the game's: int[8], and a byte for each item
-    std::map<std::string, int> pictures;   // by file; 0: it cannot be drawn
+    std::map<std::string, int> pictures;   // by file, cropped or not; 0: it cannot be drawn
     std::array<int, kSlots> shown{};       // each slot's picture, 0 for none
 
     // The picture for an item at a level, made once for each file.
@@ -33,7 +33,8 @@ struct Strip {
         if (icon_glyphs_find(packs.get(), &ask, &glyph) == 0) {
             return 0;  // nobody drew it: the slot stays empty
         }
-        const auto known = pictures.find(glyph.file);
+        const std::string key = std::string(glyph.crop != 0 ? "cropped " : "whole ") + glyph.file;
+        const auto known = pictures.find(key);
         if (known != pictures.end()) {
             return known->second;
         }
@@ -41,8 +42,8 @@ struct Strip {
         icon_glyphs_who(packs.get(), &ask, who, sizeof who);
         mod->info(who);  // rac1 item 0x0A level 1: "..." (mod:...), over "..." (mod:...)
         std::vector<std::uint8_t> rgba(kSide * kSide * 4);
-        const int image = icon_glyphs_picture(glyph.file, kSide, rgba.data()) != 0 ? mod->overlay_image_create(kSide, kSide, rgba.data()) : 0;
-        pictures.emplace(glyph.file, image);
+        const int image = icon_glyphs_picture_crop(glyph.file, kSide, glyph.crop, rgba.data()) != 0 ? mod->overlay_image_create(kSide, kSide, rgba.data()) : 0;
+        pictures.emplace(key, image);
         return image;
     }
 
