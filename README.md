@@ -20,6 +20,16 @@ welcome as issues.
 | [`reader/`](reader/) | A reader with a C interface, and its test |
 | [`examples/`](examples/) | A mod with one new weapon, a mod that is only glyphs, and a HUD that only reads |
 
+## The core mod
+
+The repository is also an OpenRAC mod, `icon-glyphs`. It brings the glyphs above, reads everyone's packs, and answers
+other mods through a [service](https://github.com/OpenRAC/OpenRAC/blob/develop/sdk/docs/mods-together.md): which glyph
+counts, its picture, its colour, whose it is. A mod that asks it copies two small headers,
+[`core/icon_glyphs_service.h`](core/icon_glyphs_service.h) and `reader/icon_glyphs_types.h`, and nothing else.
+
+A mod can still read the packs by itself with the reader. A mod that only ships a pack needs neither. By itself the
+core mod changes nothing in a game. Its own glyphs only fill gaps: every other pack goes over them.
+
 ## The glyphs
 
 SVG, in `currentColor`, so whoever shows them gives the colour. Some have weaker parts, set by `opacity`.

@@ -226,6 +226,17 @@ void test_below_and_own() {
     CHECK(ask_for(p, 2, 0, "hud").base == 0 && std::string(ask_for(p, 3, 0, "hud").from) == "mod:core");
 }
 
+// A pack with a folder for each game.
+void test_by_game() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
+    add("plugins/m/icon-glyphs/rac3", pack(kOne, R"("name": "Three", )"));
+    add("plugins/m/icon-glyphs/rac1", pack(R"({"game": "rac1", "item": 9, "glyph": "b.svg"})"));
+    add("icon-glyphs/rac3", pack(R"({"game": "rac3", "item": 2, "glyph": "a.svg"})"));
+    CHECK(std::string(Packs().find(39).pack) == "Three" && Packs("rac1").from(9) == "mod:m" && Packs("rac1").from(39).empty());
+    CHECK(Packs().from(2) == "player:rac3" && icon_glyphs_read(Packs().p) == 2);  // the player's, once
+}
+
 // What lies behind a glyph, by level.
 void test_behind() {
     fresh();
@@ -515,6 +526,7 @@ int main(int argc, char** argv) {
     test_crop();
     test_smaller_glyph();
     test_below_and_own();
+    test_by_game();
     test_behind();
     test_letters();
 #if defined(ICON_GLYPHS_TEST_PICTURE)

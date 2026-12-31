@@ -629,8 +629,13 @@ struct icon_glyphs {
 
     // Reads the pack in `folder`, if there is one, into `base` or `normal`.
     void pack(const std::string& folder, const std::string& from, const std::string& fallback_name, std::vector<Entry>& base,
-              std::vector<Entry>& normal) const {
+              std::vector<Entry>& normal, bool by_game = true) const {
         if (!is_folder(folder)) {
+            return;
+        }
+        // A pack for several games may be one folder a game, each with its icons.json.
+        if (by_game && !is_file(folder + "/icons.json") && is_file(folder + "/" + game + "/icons.json")) {
+            pack(folder + "/" + game, from, fallback_name, base, normal, false);
             return;
         }
         Pack pack;
@@ -740,7 +745,7 @@ struct icon_glyphs {
             for (const std::string& name : names(own, true)) {
                 pack(own + "/" + name, "player:" + name, name, base, normal);
             }
-            pack(own, "player:icon-glyphs", "icon-glyphs", base, normal);
+            pack(own, "player:icon-glyphs", "icon-glyphs", base, normal, false);  // its folders were the packs above
         }
         // The callers' own, over the base packs whatever they say of themselves.
         for (const auto& [caller, folder] : fallbacks) {

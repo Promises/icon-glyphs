@@ -197,6 +197,11 @@ Files named by the item's number in hexadecimal, in a folder named for the game:
 39. For a player with one drawing: `<data>/icon-glyphs/rac3/27.svg`. A pack with an `icons.json` is read
 from that alone.
 
+## A pack for several games
+
+Put all in one `icons.json`, since each entry says its game. Or make a folder for each game, named by its id, with
+an `icons.json` of its own: `icon-glyphs/rac1/icons.json`, `icon-glyphs/rac2/icons.json`.
+
 ## Drawing a glyph
 
 Two formats, both full ones: a reader takes both.
@@ -393,18 +398,16 @@ The test (`icon_glyphs_test.cpp`) builds with a compiler alone:
 g++ -std=c++17 reader/icon_glyphs.cpp reader/icon_glyphs_test.cpp -o icon_glyphs_test && ./icon_glyphs_test examples
 ```
 
-## Files, or a service of OpenRAC's?
+## Files, and a service
 
-OpenRAC lets one mod offer functions to others
-([mods-together.md](https://github.com/OpenRAC/OpenRAC/blob/develop/sdk/docs/mods-together.md)). A mod
-`icon-glyphs` could read all packs and answer everyone.
+The files are the standard: a mod with only a drawing takes part without any code, and so does a script mod. The
+core mod `icon-glyphs` puts a service over them for mods that show items: `core/icon_glyphs_service.h`. It has the
+reader in it, so both give the same answer.
 
-| For the service | For files and a copied reader |
+| Ask the service | Copy the reader |
 |---|---|
-| The packs are read once, by one piece of code: two readers cannot disagree. | The player installs nothing extra, and nothing breaks when a mod is missing. |
-| A mistake is mended in one place. | A mod with only a drawing takes part without any code. So does a script mod, which can neither offer nor call a service. |
-| A mod could add glyphs while the game runs. | Works in every version of OpenRAC, and in tools outside the game (an editor, a pack checker). |
+| Two headers to copy, and pictures ready to draw | Three files, and SVG and PNG code of your own or of `icon_glyphs_picture` |
+| The packs are read once for all mods, and a mistake is mended in one place | Nothing for the player to install |
+| Needs the core mod and interface 1.42 | Works in every OpenRAC, and in tools outside the game |
 
-The files are needed either way, since a drawing has to lie somewhere. So: **the files are the standard,
-the reader is a convenience, and a service can come later without changing a single pack**. If it does,
-its best home is OpenRAC itself, where script mods could ask too.
+Script mods cannot call a service. They can ship packs.
