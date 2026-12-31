@@ -1,6 +1,6 @@
-# Three examples
+# Four examples
 
-The test installs the first two and reads them. All three pass the manifest check of OpenRAC's packaging tool.
+The test installs the first two and reads them. All four pass the manifest check of OpenRAC's packaging tool.
 
 ## 1. A mod with one new weapon (`1-new-weapon`)
 
@@ -35,3 +35,10 @@ of its own.
 4. An item nobody has drawn is left empty.
 
 It compiles against OpenRAC's current SDK. **It has not been run in the game.**
+
+## 4. The same HUD, asking the core mod (`4-ask-the-core-mod`)
+
+It does what example 3 does, with the service of the mod `icon-glyphs`: two headers to copy, no pack to read, no SVG
+code. `"load": {"after": ["icon-glyphs"]}` says that it wants the core mod but can do without; then the strip is not
+there. A mod that cannot do without has `"requires"` instead. It has been run in the game beside a second mod that
+asks the same service.

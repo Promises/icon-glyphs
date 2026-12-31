@@ -1,0 +1,12 @@
+{
+  "format": 2,
+  "id": "quick-select-strip-2",
+  "name": "Quick select strip (core mod)",
+  "version": "1.0.0",
+  "author": "A. Modder",
+  "description": "An example: shows the quick select's eight items along the top of the picture, with whatever glyphs are installed. It has none of its own and asks the mod icon-glyphs for them.",
+  "license": "GPL-2.0-or-later",
+  "api": "1.42",
+  "load": { "after": ["icon-glyphs"] },
+  "games": { "rac1": ["pal", "ntsc"] }
+}
