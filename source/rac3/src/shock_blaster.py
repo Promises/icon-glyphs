@@ -1,76 +1,112 @@
-"""python3 shock_blaster.py: Up Your Arsenal's symbol of the Shock Blaster, redrawn sharp: ../shock-blaster.svg.
+"""python3 shock_blaster.py: Up Your Arsenal's symbol of the Shock Blaster (the Shock Cannon), redrawn sharp: ../shock-blaster.svg.
 
-Measured on an enlargement of the game's own 32 by 32 picture (512 by 512: these are its units): circles and straight lines were fitted to its parts, and it
-was made the same left and right. Three strengths of the one colour, as the game's: the body, the rims round the muzzles with the bars across the grooves, the grooves.
-This one was chosen of four: rims and bars at the same weaker strength."""
-from math import cos, radians, sin
+Measured on the game's own 32 by 32 picture point by point (these are its units, 0 to 32; a point's middle is at x + 0.5). What it shows: the muzzle of a
+three-barrelled gun from the front. Its parts, each a named number below:
+
+  the plate    a triangle standing on its point, with round corners: two wide shoulders and a round foot
+  the block    on the plate's top, a little wider below than above; the picture's upper edge cuts it
+  the holes    three muzzles, open: two above, one below. They stand further apart across than down: the triangle of their middles is not an even one
+  the rims     a weaker ring round each hole; the two upper ones run together across the gap between them, both run into the lower one, and a small
+               triangle of the body is left between the three
+  the grooves  outside each hole a crescent: a plain circle, set outwards from the hole, less the rim
+  the bars     one across the middle of each groove, as strong as the rims
+
+Three strengths of the one colour, as the game's: 1 (the plate and its block), 0.75 (rims and bars), 0.49 (the grooves).
+The same left and right about X, which lies left of the picture's middle, as the game's does.
+
+Drawn otherwise than measured, on purpose:
+  the block    the game's stands 0.1 of a point left of the plate's middle line; here on it
+  the rims     fitted alone they end at 5.47, which would leave a hair of the body, a tenth of a point wide, between the upper two; the points there are wholly the rims'
+               (0.75), so here they meet, and the body ends round above and below where they do, not in needles
+  the foot     the game's goes 0.1 of a point below the picture; here it ends at the edge
+  the seams    just outside the two upper rims ten of the grooves' points are weaker still (0.36 to 0.46): leftovers of how the game's was drawn, left out"""
+from math import acos, atan2, cos, hypot, radians, sin, sqrt
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-X = 256.0                                               # the middle
-GROOVE, FACE = 0.45, 0.75                               # how strong the weaker parts are against the body
-HOLE, RIM = 68.2, 80.0                                  # a muzzle's hole, and where the rim round it ends
-APART = 84.2                                            # each muzzle's middle from the middle of the three, which is at (X, 250.2)
-# A groove's outer edge is two bows that meet in a slight point at its far end: each a circle of GROOVE_R whose middle lies GROOVE_OUT along the groove's
-# axis from the muzzle's middle and GROOVE_SIDE to the other side of it. The upper two grooves lean upwards by LEAN from straight outwards, their bars with them.
-GROOVE_R, GROOVE_SIDE, GROOVE_OUT_UPPER, GROOVE_OUT_LOWER, LEAN = 105.0, 10.0, 34.7, 27.5, 7.5
-SPOKE = 20.0                                            # how wide the bar across each groove is
-# Each muzzle: x, y, which way its groove and bar run (degrees, clockwise from the right as on the screen), and how far out its groove's bows are centred.
-MUZZLES = [(X - APART * cos(radians(30)), 250.2 - APART * sin(radians(30)), -150.0 + LEAN, GROOVE_OUT_UPPER),
-           (X + APART * cos(radians(30)), 250.2 - APART * sin(radians(30)), -30.0 - LEAN, GROOVE_OUT_UPPER), (X, 250.2 + APART, 90.0, GROOVE_OUT_LOWER)]
 
-SHIELD = (f"M{X - 27} 0L{X + 27} 0L{X + 51.7} 47L{X + 121.5} 47A125 125 0 0 1 {X + 230.6} 233.1L{X + 107.3} 449.1A123 123 0 0 1 {X - 107.3} 449.1"
-          f"L{X - 230.6} 233.1A125 125 0 0 1 {X - 121.5} 47L{X - 51.7} 47Z")
+GROOVE_STRENGTH, RIM_STRENGTH = 0.49, 0.75              # against the body's 1
 
+X = 15.73                                               # the middle line of the whole
 
-def disc(x, y, r, fill) -> str: return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{fill}"/>'
+# The plate: the outline runs round three circles. Each shoulder's: how far its middle lies from X, its radius; the foot's: its radius.
+PLATE_TOP, PLATE_FOOT = 3.27, 32.0
+SHOULDER_OUT, SHOULDER_R = 6.58, 8.75
+FOOT_R = 8.95
 
+BLOCK_TOP, BLOCK_BELOW = 1.8, 2.54                      # the block's half width at the picture's upper edge and where it stands on the plate
 
-def bars(fill) -> str:
-    return "".join(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x + 150 * cos(radians(a)):.1f}" y2="{y + 150 * sin(radians(a)):.1f}" stroke="{fill}" stroke-width="{SPOKE}"/>' for x, y, a, _ in MUZZLES)
+HOLE_R, RIM_R = 3.71, 5.53                              # a hole, and where the rim round it ends
+WEB_R = 0.2                                             # the body's round ends between the two upper rims, above and below where these meet
+UPPER_OUT, UPPER_Y, LOWER_Y = 5.51, 14.13, 21.94        # the holes' middles: the upper two so far from X and at this height, the lower one on X
 
+GROOVE_R = 6.03                                         # the circle of a groove; its middle lies outwards from its hole's middle:
+UPPER_GROOVE, LOWER_GROOVE = (1.47, 1.44), 1.44         # the upper ones' so far out and up, the lower one's so far down
 
-def bow(x, y, a, out, side) -> tuple[float, float]:
-    return x + out * cos(radians(a)) - side * sin(radians(a)), y + out * sin(radians(a)) + side * cos(radians(a))
+BAR_WIDE = 1.65
+BAR_LEAN = 38.3                                         # how steeply the upper bars rise outwards (degrees); each points at its hole's middle
 
 
-def grooves(fill) -> str:
-    """Each groove: what two discs share (the one drawn, clipped by the other)."""
-    return "".join(f'<g clip-path="url(#bow{n})">' + disc(*bow(x, y, a, out, GROOVE_SIDE), GROOVE_R, fill) + "</g>" for n, (x, y, a, out) in enumerate(MUZZLES))
+def number(v: float) -> str: return f"{v:.3f}".rstrip("0").rstrip(".")
 
 
-def clips() -> str:
-    return "".join(f'<clipPath id="wob{n}">' + disc(*bow(x, y, a, out, GROOVE_SIDE), GROOVE_R, "#000") + "</clipPath>" for n, (x, y, a, out) in enumerate(MUZZLES)) + "".join(f'<clipPath id="bow{n}">' + disc(*bow(x, y, a, out, -GROOVE_SIDE), GROOVE_R, "#000") + "</clipPath>" for n, (x, y, a, out) in enumerate(MUZZLES))
+def spot(x: float, y: float) -> str: return f"{number(x)} {number(y)}"
 
 
-def mask(name, inner) -> str: return f'<mask id="{name}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">{inner}</mask>'
+def disc(x: float, y: float, r: float, fill: str) -> str: return f'<circle cx="{number(x)}" cy="{number(y)}" r="{number(r)}" fill="{fill}"/>'
 
 
-def bars_in_grooves(fill) -> str:
-    """The bars, only where they cross their own groove."""
-    one = lambda n, x, y, a: (f'<g clip-path="url(#bow{n})"><g clip-path="url(#wob{n})"><line x1="{x:.1f}" y1="{y:.1f}" x2="{x + 150 * cos(radians(a)):.1f}" '
-                              f'y2="{y + 150 * sin(radians(a)):.1f}" stroke="{fill}" stroke-width="{SPOKE}"/></g></g>')
-    return "".join(one(n, x, y, a) for n, (x, y, a, _) in enumerate(MUZZLES))
+def plate(fill: str) -> str:
+    """The plate and its block in one outline, clockwise from the block's upper left corner."""
+    shoulder, foot = PLATE_TOP + SHOULDER_R, PLATE_FOOT - FOOT_R
+    # The straight side touches the shoulder's circle and the foot's: the direction from both their middles to where it does.
+    out = atan2(shoulder - foot, SHOULDER_OUT) + acos((FOOT_R - SHOULDER_R) / hypot(SHOULDER_OUT, shoulder - foot))
+    side_x, side_y = SHOULDER_OUT + SHOULDER_R * cos(out), shoulder + SHOULDER_R * sin(out)
+    foot_x, foot_y = FOOT_R * cos(out), foot + FOOT_R * sin(out)
+    round_shoulder, round_foot = (f"A{number(r)} {number(r)} 0 0 1 " for r in (SHOULDER_R, FOOT_R))
+    return (f'<path d="M{spot(X - BLOCK_TOP, 0)}L{spot(X + BLOCK_TOP, 0)}L{spot(X + BLOCK_BELOW, PLATE_TOP)}L{spot(X + SHOULDER_OUT, PLATE_TOP)}'
+            f'{round_shoulder}{spot(X + side_x, side_y)}L{spot(X + foot_x, foot_y)}{round_foot}{spot(X - foot_x, foot_y)}L{spot(X - side_x, side_y)}'
+            f'{round_shoulder}{spot(X - SHOULDER_OUT, PLATE_TOP)}L{spot(X - BLOCK_BELOW, PLATE_TOP)}Z" fill="{fill}"/>')
 
 
-def brow(fill) -> str:
-    """What lies between the two upper grooves, from their tops down to where the two rims meet (the grooves are laid over it afterwards)."""
-    (lx, ly, la, lo), (rx, ry, ra, ro) = MUZZLES[0], MUZZLES[1]
-    top = min(bow(lx, ly, la, lo, s)[1] for s in (GROOVE_SIDE, -GROOVE_SIDE)) - GROOVE_R + 2 * GROOVE_SIDE      # near enough the grooves' highest line
-    return f'<path d="M{lx:.1f} {top + 14:.1f}L{rx:.1f} {top + 14:.1f}L{X} {ly:.1f}Z" fill="{fill}"/>'
+def bar(hole, groove, along, fill: str) -> str:
+    """The bar from the middle of HOLE in the direction ALONG, as far as the circle of GROOVE, whose arc ends it."""
+    ux, uy = along
+    ends = []
+    for side in (-BAR_WIDE / 2, BAR_WIDE / 2):
+        x, y = hole[0] - uy * side, hole[1] + ux * side
+        ox, oy = x - groove[0], y - groove[1]
+        half = ox * ux + oy * uy
+        far = -half + sqrt(half * half - (ox * ox + oy * oy - GROOVE_R ** 2))
+        ends.append(((x, y), (x + ux * far, y + uy * far)))
+    (a, b), (d, c) = ends
+    return f'<path d="M{spot(*a)}L{spot(*b)}A{number(GROOVE_R)} {number(GROOVE_R)} 0 0 1 {spot(*c)}L{spot(*d)}Z" fill="{fill}"/>'
 
 
-def draw(name: str, faces: bool, bars_too: bool = False, brow_too: bool = False) -> None:
-    rims = "".join(disc(x, y, RIM, "COLOUR") for x, y, _, _ in MUZZLES)
-    holes = "".join(disc(x, y, HOLE, "#000") for x, y, _, _ in MUZZLES)
-    w, k = "#fff", "#000"
-    defs = (clips() + mask("body", f'<path d="{SHIELD}" fill="{w}"/>' + (brow(k) if brow_too else "") + grooves(k) + ("" if bars_too else bars(w)) + rims.replace("COLOUR", k if faces else w) + holes)
-            + mask("groove", grooves(w) + bars(k) + rims.replace("COLOUR", k))
-            + mask("face", (brow(w) if brow_too else "") + (grooves(k) if brow_too else "") + (bars_in_grooves(w) if bars_too else "") + rims.replace("COLOUR", w) + holes))
-    whole = '<rect width="512" height="512" fill="currentColor" mask="url(#{0})" opacity="{1}"/>'
-    body = whole.format("body", 1) + whole.format("groove", GROOVE) + (whole.format("face", FACE) if faces else "")
-    (HERE.parent / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n<defs>{defs}</defs>\n{body}\n</svg>\n')
+def web(fill: str) -> str:
+    """What fills the narrow gap between the two upper rims about the place where they meet: above and below it ends in a circle that touches both rims."""
+    away = sqrt((RIM_R + WEB_R) ** 2 - UPPER_OUT ** 2)                          # that circle's middle lies on X, so far above (and below) the rims' middles
+    out, down = UPPER_OUT * WEB_R / (RIM_R + WEB_R), away * WEB_R / (RIM_R + WEB_R)    # from its middle to where it touches a rim
+    left, right, top, foot = X - out, X + out, UPPER_Y - away + down, UPPER_Y + away - down
+    bend = f"A{number(WEB_R)} {number(WEB_R)} 0 0 "
+    return f'<path d="M{spot(left, top)}{bend}0 {spot(right, top)}L{spot(right, foot)}{bend}0 {spot(left, foot)}Z" fill="{fill}"/>'
+
+
+def draw(name: str) -> None:
+    grey = lambda v: "#" + f"{round(v * 255):02x}" * 3
+    rise = radians(BAR_LEAN)
+    muzzles = [((X + side * UPPER_OUT, UPPER_Y), (X + side * (UPPER_OUT + UPPER_GROOVE[0]), UPPER_Y - UPPER_GROOVE[1]), (side * cos(rise), -sin(rise))) for side in (-1, 1)]
+    muzzles.append(((X, LOWER_Y), (X, LOWER_Y + LOWER_GROOVE), (0.0, 1.0)))
+    # One mask says how strong the colour is at each place: the plate, the grooves in it, the bars over them, the rims over all these, the holes last.
+    layers = [plate(grey(1)),
+              "".join(disc(*groove, GROOVE_R, grey(GROOVE_STRENGTH)) for _, groove, _ in muzzles),
+              "".join(bar(hole, groove, along, grey(RIM_STRENGTH)) for hole, groove, along in muzzles),
+              "".join(disc(*hole, RIM_R, grey(RIM_STRENGTH)) for hole, _, _ in muzzles) + web(grey(RIM_STRENGTH)),
+              "".join(disc(*hole, HOLE_R, grey(0)) for hole, _, _ in muzzles)]
+    mask = '<mask id="strength" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">\n' + "\n".join(layers) + "\n</mask>"
+    (HERE.parent / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512">\n<defs>{mask}</defs>\n'
+                                      f'<rect width="32" height="32" fill="currentColor" mask="url(#strength)"/>\n</svg>\n')
 
 
 if __name__ == "__main__":
-    draw("shock-blaster", True, bars_too=True)
+    draw("shock-blaster")
