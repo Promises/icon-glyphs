@@ -357,6 +357,43 @@ bool read_item(const Json& v, bool bare_hex, int& out) {
     return (prefix || bare_hex) && whole_number(v.text.substr(prefix ? 2 : 0), 16, out);
 }
 
+// --- The games' letters. ---------------------------------------------------------------------------
+
+// A name as the game keeps it, as UTF-8. Up to 0x7E the games write as everyone; what is above was read
+// off their fonts, and off words of their texts in five languages (Ratchet & Clank and Going Commando
+// NTSC-U, Up Your Arsenal PAL). A byte without a letter here stays as it is.
+std::string game_text(const std::string& game, const char* name) {
+    struct Letters {
+        unsigned first;
+        const char* text;  // one letter a byte from `first` on, "_" for none
+    };
+    static const Letters two = {0x80, "ÁÀÂÄáàâäÉÈÊËéèêëÍÌÎÏíìîïÓÒÔÖóòôöÚÙÛÜúùûüÑñÇçß…¡¿œ"};
+    static const Letters three = {0x81, "¡©ª«®°º»¿ÀÁÂÄÇÈÉÊÌÍÎÏÑÓÔÖÙÚÛÜßàáâäç_èéêëìíîïñòóôöùúûüŒœ_‘’“”…"};
+    const Letters* const letters = game == "rac1" || game == "rac2" ? &two : game == "rac3" ? &three : nullptr;
+    std::string out;
+    for (const char* c = name; *c != '\0'; ++c) {
+        const unsigned byte = static_cast<unsigned char>(*c);
+        const char* at = letters != nullptr && byte >= letters->first ? letters->text : "";
+        // The letter's place, counted by the bytes that begin one.
+        const auto length = [](const char* p) {
+            int n = 1;
+            while ((static_cast<unsigned char>(p[n]) & 0xC0) == 0x80) {
+                ++n;
+            }
+            return n;
+        };
+        for (unsigned i = letters != nullptr ? letters->first : 0; *at != '\0' && i < byte; ++i) {
+            at += length(at);
+        }
+        if (*at == '\0' || *at == '_') {
+            out += *c;
+        } else {
+            out.append(at, static_cast<std::size_t>(length(at)));
+        }
+    }
+    return out;
+}
+
 // --- Packs. ----------------------------------------------------------------------------------------
 
 struct Pack {
@@ -365,10 +402,15 @@ struct Pack {
     bool base = false;
 };
 
+struct Layer {
+    std::string file, colour;
+};
+
 struct Level {
     int from = 1;
     std::string file, name;  // "": as the level below has it
     int crop = -1;           // -1: as the level below has it
+    int behind = -1;         // which of the entry's sets of layers; -1: as the level below has it
 };
 
 struct Hint {
@@ -383,6 +425,8 @@ struct Entry {
     std::vector<Level> levels;  // from level 1 up
     std::vector<std::string> only_if_name;
     std::vector<Hint> hints;
+    std::vector<std::vector<Layer>> behind;  // the sets of layers its levels have, from the lowest layer up
+    std::string only_for;                    // a caller's own drawing: whose; "" everyone's
 };
 
 void read_block(const Json* block, const std::string& reader, int from, std::vector<Hint>& out) {
@@ -428,6 +472,7 @@ struct icon_glyphs {
     std::string game, plugins, data;
     icon_glyphs_log log = nullptr;
     void* user = nullptr;
+    std::vector<std::pair<std::string, std::string>> fallbacks;  // a caller and its folder
     std::vector<Entry> entries;  // from the least to the most
 
     void say(const std::string& line) const {
@@ -528,6 +573,32 @@ struct icon_glyphs {
             return true;
         }
         read_hints(v, 1, out.hints);
+        const auto behind = [&](const Json& of, int& set) {
+            const Json* const list = of.find("behind");
+            if (list == nullptr) {
+                return true;
+            }
+            std::vector<Layer> layers;
+            for (const Json& l : list->array) {
+                Layer layer;
+                if (!file(l.string("glyph"), layer.file)) {
+                    why = "in its \"behind\": " + why;
+                    return false;
+                }
+                layer.colour = l.string("colour");
+                layers.push_back(layer);
+            }
+            if (list->kind != Json::Kind::Array) {
+                why = "its \"behind\" is not a list";
+                return false;
+            }
+            set = static_cast<int>(out.behind.size());
+            out.behind.push_back(std::move(layers));
+            return true;
+        };
+        if (!behind(v, out.levels.front().behind)) {
+            return false;
+        }
         if (const Json* const levels = v.find("levels")) {
             for (const Json& l : levels->array) {
                 Level level;
@@ -543,6 +614,9 @@ struct icon_glyphs {
                 level.name = l.string("name");
                 if (!read_crop(l, level.crop)) {
                     why = "a level's \"crop\" is not true or false";
+                    return false;
+                }
+                if (!behind(l, level.behind)) {
                     return false;
                 }
                 read_hints(l, level.from, out.hints);
@@ -668,6 +742,16 @@ struct icon_glyphs {
             }
             pack(own, "player:icon-glyphs", "icon-glyphs", base, normal);
         }
+        // The callers' own, over the base packs whatever they say of themselves.
+        for (const auto& [caller, folder] : fallbacks) {
+            std::vector<Entry> own;
+            pack(folder, "own:" + caller, caller, own, own);
+            for (Entry& e : own) {
+                e.only_for = caller;
+                e.pack.base = false;
+            }
+            base.insert(base.end(), std::make_move_iterator(own.begin()), std::make_move_iterator(own.end()));
+        }
         base.insert(base.end(), std::make_move_iterator(normal.begin()), std::make_move_iterator(normal.end()));
         entries = std::move(base);
     }
@@ -678,12 +762,17 @@ struct icon_glyphs {
         const int item = ask.item < 0 ? -1 : ask.item;
         while (end > 0) {
             const Entry& e = entries[--end];
-            if (e.item != item || e.thing != thing || (item < 0 && thing.empty())) {
+            if (e.item != item || e.thing != thing || (item < 0 && thing.empty()) ||
+                (!e.only_for.empty() && (ask.caller == nullptr || e.only_for != ask.caller))) {
                 continue;
             }
-            if (ask.name != nullptr && !e.only_if_name.empty() &&
-                std::find(e.only_if_name.begin(), e.only_if_name.end(), ask.name) == e.only_if_name.end()) {
-                continue;
+            if (ask.name != nullptr && !e.only_if_name.empty()) {
+                const auto has = [&e](const std::string& name) {
+                    return std::find(e.only_if_name.begin(), e.only_if_name.end(), name) != e.only_if_name.end();
+                };
+                if (!has(ask.name) && !has(game_text(game, ask.name))) {
+                    continue;
+                }
             }
             return &e;
         }
@@ -701,6 +790,18 @@ icon_glyphs_ask whole(const icon_glyphs_ask* ask) {
         std::memcpy(&out, ask, std::min<std::size_t>(ask->size, sizeof out));
     }
     return out;
+}
+
+// The drawings behind an entry at a level; nullptr none.
+const std::vector<Layer>* layers_of(const Entry& e, int level) {
+    int set = -1;
+    for (const Level& l : e.levels) {
+        if (l.from > level) {
+            break;
+        }
+        set = l.behind >= 0 ? l.behind : set;
+    }
+    return set < 0 ? nullptr : &e.behind[static_cast<std::size_t>(set)];
 }
 
 std::string folder_text(const char* given) {
@@ -762,7 +863,10 @@ int icon_glyphs_find(const icon_glyphs* packs, const icon_glyphs_ask* ask, icon_
     try {
         const icon_glyphs_ask a = whole(ask);
         std::size_t end = packs->entries.size();
-        const Entry* const e = packs->next(a, end);
+        const Entry* e = packs->next(a, end);
+        for (int32_t i = 0; e != nullptr && i < a.skip; ++i) {
+            e = packs->next(a, end);
+        }
         if (e == nullptr) {
             return 0;
         }
@@ -787,6 +891,10 @@ int icon_glyphs_find(const icon_glyphs* packs, const icon_glyphs_ask* ask, icon_
                 g.crop = l.crop;
             }
         }
+        const std::vector<Layer>* const behind = layers_of(*e, g.asked);
+        g.layers = behind != nullptr ? static_cast<int32_t>(behind->size()) : 0;
+        g.crop = g.layers > 0 ? 0 : g.crop;
+        g.base = e->pack.base ? 1 : 0;
         g.category = e->category.c_str();
         g.pack = e->pack.name.c_str();
         g.from = e->pack.from.c_str();
@@ -796,6 +904,38 @@ int icon_glyphs_find(const icon_glyphs* packs, const icon_glyphs_ask* ask, icon_
         g.entry = e;
         std::memcpy(out, &g, std::min<std::size_t>(out->size, sizeof g));
         return 1;
+    } catch (...) {
+        return 0;
+    }
+}
+
+int icon_glyphs_behind(const icon_glyph* glyph, int index, icon_glyph_layer* out) {
+    if (glyph == nullptr || out == nullptr || index < 0 || glyph->size < offsetof(icon_glyph, entry) + sizeof(glyph->entry) ||
+        glyph->entry == nullptr) {
+        return 0;
+    }
+    const std::vector<Layer>* const layers = layers_of(*static_cast<const Entry*>(glyph->entry), glyph->asked);
+    if (layers == nullptr || static_cast<std::size_t>(index) >= layers->size()) {
+        return 0;
+    }
+    const Layer& layer = (*layers)[static_cast<std::size_t>(index)];
+    const icon_glyph_layer l = {out->size, layer.file.c_str(), layer.colour.c_str()};
+    std::memcpy(out, &l, std::min<std::size_t>(out->size, sizeof l));
+    return 1;
+}
+
+int icon_glyphs_fallback(icon_glyphs* packs, const char* caller, const char* folder) {
+    if (packs == nullptr || caller == nullptr || caller[0] == '\0' || folder == nullptr) {
+        return 0;
+    }
+    try {
+        const std::pair<std::string, std::string> own{caller, folder_text(folder)};
+        if (std::find(packs->fallbacks.begin(), packs->fallbacks.end(), own) == packs->fallbacks.end()) {
+            packs->fallbacks.push_back(own);
+            icon_glyphs_read(packs);
+        }
+        return static_cast<int>(std::count_if(packs->entries.begin(), packs->entries.end(),
+                                              [caller](const Entry& e) { return e.only_for == caller; }));
     } catch (...) {
         return 0;
     }

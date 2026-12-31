@@ -68,7 +68,8 @@ script to load (`examples/2-whole-game`).
 | `name` | The item's name, in English. |
 | `crop` | `false`: the drawing keeps its whole view box, for [layers](#layers). Without it `true`: the room around the shape is cut off. |
 | `category` | See [Categories](#categories). |
-| `levels` | Other drawings, names, hints or `crop` at later levels. See [Levels](#levels). |
+| `behind` | Drawings that lie behind it, each in its own colour. See [Layers](#layers). |
+| `levels` | Other drawings, names, hints, `crop` or `behind` at later levels. See [Levels](#levels). |
 | `only_if_name` | A list of names. See [New weapons](#new-weapons-that-share-a-number). |
 | `hints` | Values any reader may use. See [Hints](#hints). |
 | `readers` | Values for one reader each, by its mod's id. |
@@ -130,7 +131,7 @@ One item keeps one number while it is upgraded, so it has one entry. `glyph` and
 ```
 
 A reader takes the highest `from` that is not above the item's level. A level without a `glyph`,
-a `name` or a `crop` keeps the one before it. Without `levels`, one drawing is for all, which is what the
+a `name`, a `crop` or a `behind` keeps the one before it. Without `levels`, one drawing is for all, which is what the
 games themselves mostly do.
 
 **Level 1 is the item as first owned**, whatever the game's memory counts from:
@@ -164,6 +165,13 @@ one of these names, letter for letter. A reader that does not know the name take
 ```json
 {"game": "rac1", "item": "0x24", "only_if_name": ["Laser Pistol"], "glyph": "laser-pistol.svg"}
 ```
+
+Write the names in UTF-8, as everything in `icons.json`. The games keep accented letters as bytes of their own
+(`É` is 0x88 in `rac1` and `rac2`, 0x90 in `rac3`), and a reader turns those into letters before it compares.
+The reader here knows them for these three games.
+
+**In `rac1` this does not tell two mods' weapons apart yet.** OpenRAC does not give other mods the name of a weapon
+registered with `rac1_weapon_register`, so a reader has to treat it as not known.
 
 ### Hints
 
@@ -229,14 +237,15 @@ players know it at once, is fine. Say the licence in `license`, so that others k
 
 ### Layers
 
-One glyph has one colour. A symbol in two, such as a face on a coloured ball, is two glyphs that a reader
-draws over each other, each in its own colour. For that they must keep their common place, so both say
-`"crop": false`, and both drawings have **the same `viewBox`** (PNGs: the same size):
+One glyph has one colour. A symbol in two, such as a face on a coloured ball, is a glyph with something behind it:
 
 ```json
-{"game": "rac5", "thing": "order-attack-back", "glyph": "order-attack-back.svg", "crop": false},
-{"game": "rac5", "thing": "order-attack", "glyph": "order-attack.svg", "crop": false}
+{"game": "rac5", "thing": "order-attack", "glyph": "order-attack.svg", "hints": {"colour": "#402010"},
+ "behind": [{"glyph": "order-attack-back.svg", "colour": "#E69628"}]}
 ```
+
+`behind` is a list, the lowest drawing first. A `colour` is what the drawing is meant to have; without one the reader
+picks it. All the drawings must have **the same `viewBox`** (PNGs: the same size):
 
 ```xml
 <!-- order-attack-back.svg: the ball -->
@@ -248,6 +257,14 @@ draws over each other, each in its own colour. For that they must keep their com
   <path fill="currentColor" d="M76 84h32v44h-32zM148 84h32v44h-32zM76 160h104v24h-104z"/>
 </svg>
 ```
+
+- The reader draws them on the same square, the lowest first and the glyph last, each with its whole view box:
+  `behind` means `"crop": false`.
+- They come from one entry, so from one pack. A pack that replaces the glyph replaces what is behind it too.
+- The glyph alone must still be understood: a reader that shows one colour, or is older than `behind`, draws only that.
+
+**`"crop": false` alone** keeps the view box of a glyph with nothing behind it. A reader that knows two things belong
+together (`order-attack` and `order-attack-back` as two entries) can lay them over each other with it.
 
 - With `false`, the view box (a PNG: the whole picture) is fitted to the reader's square, its longer side
   to the square's side, in the middle. What lies outside the view box is not drawn.
@@ -284,7 +301,13 @@ Then:
   packs below it.
 - Without `plugins.json` no mod is on, and only the player's packs count.
 
-A reader's own drawings that nobody else should see are no pack. It uses them when no pack has the item.
+**A drawing that cannot be read** counts as not there: the reader takes the next entry down the row.
+
+**A mod's own drawings, for itself alone,** are no pack for others. The reader takes them (`icon_glyphs_fallback`) for
+that mod's questions, over the base packs and under all others.
+
+**A base pack fills gaps.** A mod that has a picture of its own for an item, such as the game's icon, may prefer it to
+a glyph from a base pack. The reader says which are (`icon_glyph.base`).
 
 **Whose glyph is it?** A reader should be able to say so in its log, in one line, with what it stands
 over:
@@ -348,12 +371,13 @@ standard library and nothing else. Copy both into your mod.
 icon_glyphs_where where = {sizeof where, "rac3", plugins_folder, NULL};
 icon_glyphs* packs = icon_glyphs_open(&where, log_line, NULL);
 
-icon_glyphs_ask ask = {sizeof ask, 39, NULL, 5, "Shock Cannon"}; /* item, thing, level, shown name */
+icon_glyphs_ask ask = {sizeof ask, 39, NULL, 5, "Shock Cannon"}; /* item, thing, level, shown name; then: 0 and NULL */
 icon_glyph glyph = {sizeof glyph};
 if (icon_glyphs_find(packs, &ask, &glyph)) {
     /* glyph.file, .name, .category, .pack, .from, .author, .license, .crop */
 }
 icon_glyphs_who(packs, &ask, line, sizeof line); /* the line for the log */
+icon_glyphs_behind(&glyph, 0, &layer);           /* what lies behind it, glyph.layers of them */
 ```
 
 `icon_glyphs_picture.h` and `.cpp` are a separate part: a glyph's file as white pixels with the

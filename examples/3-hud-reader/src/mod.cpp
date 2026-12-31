@@ -27,7 +27,7 @@ struct Strip {
 
     // The picture for an item at a level, made once for each file.
     int picture(int item, int level) {
-        icon_glyphs_ask ask = {sizeof ask, item, nullptr, level, nullptr};
+        icon_glyphs_ask ask = {sizeof ask, item, nullptr, level, nullptr, 0, nullptr};
         icon_glyph glyph = {};
         glyph.size = sizeof glyph;
         if (icon_glyphs_find(packs.get(), &ask, &glyph) == 0) {

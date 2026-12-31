@@ -68,7 +68,7 @@ struct Packs {
     Packs& operator=(const Packs&) = delete;
 
     icon_glyph find(int item, int level = 1, const char* name = nullptr, const char* thing = nullptr) const {
-        const icon_glyphs_ask ask = {sizeof ask, item, thing, level, name};
+        const icon_glyphs_ask ask = {sizeof ask, item, thing, level, name, 0, nullptr};
         icon_glyph g = {};
         g.size = sizeof g;
         if (icon_glyphs_find(p, &ask, &g) == 0) {
@@ -78,7 +78,7 @@ struct Packs {
     }
     std::string from(int item, const char* name = nullptr) const { return find(item, 1, name).from; }
     std::string who(int item, int level = 1) const {
-        const icon_glyphs_ask ask = {sizeof ask, item, nullptr, level, nullptr};
+        const icon_glyphs_ask ask = {sizeof ask, item, nullptr, level, nullptr, 0, nullptr};
         char text[512];
         icon_glyphs_who(p, &ask, text, sizeof text);
         return text;
@@ -195,13 +195,87 @@ void test_crop() {
     CHECK(p.from(6) == "mod:m" && p.find(6).crop == 1 && p.from(7) == "player:icon-glyphs" && p.find(7).crop == 1);
 }
 
+icon_glyph ask_for(const Packs& p, int item, int skip, const char* caller, const char* name = nullptr) {
+    const icon_glyphs_ask ask = {sizeof ask, item, nullptr, 1, name, skip, caller};
+    icon_glyph g = {};
+    g.size = sizeof g;
+    if (icon_glyphs_find(p.p, &ask, &g) == 0) {
+        g.file = g.from = g.name = "";
+    }
+    return g;
+}
+
+// The one below, base packs, and a caller's own drawings, which only that caller sees.
+void test_below_and_own() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "core", "enabled": true}, {"id": "m", "enabled": true}]})");
+    add("plugins/core/icon-glyphs", pack(R"({"game": "rac3", "item": 39, "glyph": "a.svg"}, {"game": "rac3", "item": 2, "glyph": "a.svg"},
+        {"game": "rac3", "item": 3, "glyph": "a.svg"})", R"("base": true, )"));
+    add("plugins/m/icon-glyphs", pack(kOne));
+    add("own", R"({"format": 1, "icons": [{"game": "rac3", "item": 39, "glyph": "a.svg"}, {"game": "rac3", "item": 2, "glyph": "b.svg"}]})");
+    add("own2", pack(R"({"game": "rac3", "item": 2, "glyph": "a.svg"})", R"("base": true, )"));
+    const Packs p;
+    const std::string own = utf8_of(g_root / "own"), own2 = utf8_of(g_root / "own2");
+    CHECK(icon_glyphs_fallback(p.p, "wheel", own.c_str()) == 2 && icon_glyphs_fallback(p.p, "hud", own2.c_str()) == 1);
+    CHECK(icon_glyphs_fallback(p.p, "wheel", own.c_str()) == 2 && icon_glyphs_read(p.p) == 7);  // once, and kept
+    CHECK(std::string(ask_for(p, 39, 0, "wheel").from) == "mod:m" && ask_for(p, 39, 0, "wheel").base == 0);
+    CHECK(std::string(ask_for(p, 39, 1, "wheel").from) == "own:wheel" && std::string(ask_for(p, 39, 2, "wheel").from) == "mod:core");
+    CHECK(ask_for(p, 39, 2, "wheel").base == 1 && std::string(ask_for(p, 39, 3, "wheel").from).empty());
+    CHECK(std::string(ask_for(p, 39, 1, nullptr).from) == "mod:core" && std::string(ask_for(p, 39, 1, "hud").from) == "mod:core");
+    CHECK(std::string(ask_for(p, 2, 0, "wheel").from) == "own:wheel" && std::string(ask_for(p, 2, 0, "hud").from) == "own:hud");
+    CHECK(ask_for(p, 2, 0, "hud").base == 0 && std::string(ask_for(p, 3, 0, "hud").from) == "mod:core");
+}
+
+// What lies behind a glyph, by level.
+void test_behind() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
+    add("plugins/m/icon-glyphs", pack(R"(
+        {"game": "rac3", "item": 1, "glyph": "a.svg", "behind": [{"glyph": "b.svg", "colour": "#C04020"}, {"glyph": "c.PNG"}],
+         "levels": [{"from": 2, "glyph": "b.svg"}, {"from": 3, "behind": [{"glyph": "a.svg"}]}, {"from": 4, "behind": []}]},
+        {"game": "rac3", "item": 2, "glyph": "a.svg"},
+        {"game": "rac3", "item": 3, "glyph": "a.svg", "behind": [{"glyph": "none.svg"}]},
+        {"game": "rac3", "item": 4, "glyph": "a.svg", "behind": "b.svg"})"));
+    const Packs p;
+    icon_glyph_layer l = {};
+    l.size = sizeof l;
+    icon_glyph g = p.find(1);
+    CHECK(g.layers == 2 && g.crop == 0 && icon_glyphs_behind(&g, 0, &l) == 1 && ends(l.file, "/b.svg") && std::string(l.colour) == "#C04020");
+    CHECK(icon_glyphs_behind(&g, 1, &l) == 1 && ends(l.file, "/c.PNG") && std::string(l.colour).empty() && icon_glyphs_behind(&g, 2, &l) == 0);
+    CHECK(p.find(1, 2).layers == 2 && ends(p.find(1, 2).file, "/b.svg"));
+    g = p.find(1, 3);
+    CHECK(g.layers == 1 && icon_glyphs_behind(&g, 0, &l) == 1 && ends(l.file, "/a.svg"));
+    CHECK(p.find(1, 4).layers == 0 && p.find(1, 4).crop == 1 && p.find(2).layers == 0);
+    g = p.find(2);
+    CHECK(icon_glyphs_behind(&g, 0, &l) == 0 && icon_glyphs_behind(nullptr, 0, &l) == 0 && icon_glyphs_behind(&g, -1, &l) == 0);
+    CHECK(p.from(3).empty() && p.from(4).empty() && logged("in its \"behind\": there is no file none.svg") && logged("its \"behind\" is not a list"));
+}
+
+// Names as the games keep them: "Grâce à Ñu" in their own bytes.
+void test_letters() {
+    fresh();
+    write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
+    std::string entries;
+    for (const char* game : {"rac1", "rac2", "rac3", "rac4"}) {
+        entries += std::string(entries.empty() ? "" : ",") + "{\"game\": \"" + game + "\", \"item\": 1, \"glyph\": \"a.svg\", \"only_if_name\": " +
+                   "[\"\u00c1b\u00fc\u00df \u0153\u2026\", \"Plain\"]}";
+    }
+    add("plugins/m/icon-glyphs", pack(entries));
+    const char* const two = "\x80" "b" "\xA7\xAC \xB0\xAD";
+    const char* const three = "\x8B" "b" "\xB5\x9E \xB7\xBD";
+    CHECK(Packs("rac1").from(1, two) == "mod:m" && Packs("rac2").from(1, two) == "mod:m" && Packs("rac3").from(1, three) == "mod:m");
+    CHECK(Packs("rac1").from(1, three).empty() && Packs("rac3").from(1, two).empty() && Packs("rac4").from(1, two).empty());
+    CHECK(Packs("rac4").from(1, "Plain") == "mod:m" && Packs("rac3").from(1, "\xC3\x81" "b\xC3\xBC\xC3\x9F \xC5\x93\xE2\x80\xA6") == "mod:m");
+    CHECK(Packs("rac3").from(1, "\xFF").empty());
+}
+
 // A caller built when icon_glyph ended at `entry`.
 void test_smaller_glyph() {
     fresh();
     write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
     add("plugins/m/icon-glyphs", pack(R"({"game": "rac3", "item": 39, "glyph": "a.svg", "crop": false, "hints": {"wrap": "x"}})"));
     const Packs p;
-    const icon_glyphs_ask ask = {sizeof ask, 39, nullptr, 1, nullptr};
+    const icon_glyphs_ask ask = {sizeof ask, 39, nullptr, 1, nullptr, 0, nullptr};
     icon_glyph g = {};
     g.size = static_cast<uint32_t>(offsetof(icon_glyph, crop));
     g.crop = 77;
@@ -366,13 +440,13 @@ void test_damage() {
     icon_glyphs_close(nullptr);
     add("plugins/m/icon-glyphs", pack(kOne));
     const Packs p;
-    const icon_glyphs_ask ask = {8, 39, "never read", 9, "never read"};
+    const icon_glyphs_ask ask = {8, 39, "never read", 9, "never read", 9, "never read"};
     icon_glyph g = {};
     g.size = 16;  // its size and its file
     CHECK(icon_glyphs_find(p.p, &ask, &g) == 1 && ends(g.file, "a.svg") && g.name == nullptr && icon_glyphs_hint(&g, nullptr, "x") == nullptr);
     CHECK(icon_glyphs_find(p.p, nullptr, &g) == 0 && icon_glyphs_find(p.p, &ask, nullptr) == 0);
     char small[8];
-    const icon_glyphs_ask whole = {sizeof whole, 39, nullptr, 1, nullptr};
+    const icon_glyphs_ask whole = {sizeof whole, 39, nullptr, 1, nullptr, 0, nullptr};
     CHECK(icon_glyphs_who(p.p, &whole, small, sizeof small) > 8 && std::string(small) == "rac3 it");
 }
 
@@ -440,6 +514,9 @@ int main(int argc, char** argv) {
     test_colour_by_level();
     test_crop();
     test_smaller_glyph();
+    test_below_and_own();
+    test_behind();
+    test_letters();
 #if defined(ICON_GLYPHS_TEST_PICTURE)
     test_whole_picture(fs::path(argv[1]).parent_path() / "reader/testdata");
     test_strengths(fs::path(argv[1]).parent_path() / "reader/testdata");
