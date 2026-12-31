@@ -15,6 +15,7 @@ welcome as issues.
 | [`packs/rac1`](packs/rac1) | 38 glyphs for Ratchet & Clank: 33 items and five other things |
 | [`packs/rac2`](packs/rac2) | 31 glyphs for Going Commando |
 | [`packs/rac3`](packs/rac3) | 29 glyphs for Up Your Arsenal |
+| [`source/`](source/) | The code that draws the three packs |
 | [`items/`](items/) | The items of six games: number, name, category |
 | [`reader/`](reader/) | A reader with a C interface, and its test |
 | [`examples/`](examples/) | A mod with one new weapon, a mod that is only glyphs, and a HUD that only reads |
@@ -25,6 +26,16 @@ SVG, in `currentColor`, so whoever shows them gives the colour. Some have weaker
 
 They are new vector drawings that follow the games' own symbols closely, so that players know them at once.
 All are fan-made. No file from the games is in this repository.
+
+Each is drawn by a small Python script in [`source/`](source/), with every measure as a named number. To change one, change
+its script and draw it again:
+
+```
+python3 source/redraw.py rac1/glove-of-doom
+```
+
+That also draws the glyphs that take something from it: the Drone Device wears the Glove of Doom's face. Without a name it
+draws all of them.
 
 ## Licence
 
