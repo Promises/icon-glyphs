@@ -26,11 +26,22 @@ int g_checks = 0, g_failures = 0;
         }                                                                              \
     } while (0)
 
+// Paths as UTF-8 in std::string, in C++17 and after.
+#if defined(__cpp_char8_t)
+fs::path from_utf8(const std::string& s) { return fs::path(std::u8string(s.begin(), s.end())); }
+#else
+fs::path from_utf8(const std::string& s) { return fs::u8path(s); }
+#endif
+std::string utf8_of(const fs::path& p) {
+    const auto s = p.u8string();
+    return std::string(s.begin(), s.end());
+}
+
 fs::path g_root;
 std::vector<std::string> g_log;
 
 void write(const std::string& file, const std::string& text) {
-    const fs::path p = g_root / fs::u8path(file);
+    const fs::path p = g_root / from_utf8(file);
     fs::create_directories(p.parent_path());
     std::ofstream(p, std::ios::binary) << text;
 }
@@ -48,7 +59,7 @@ struct Packs {
     icon_glyphs* p;
     explicit Packs(const char* game = "rac3") {
         g_log.clear();
-        const std::string plugins = (g_root / "plugins").u8string();
+        const std::string plugins = utf8_of(g_root / "plugins");
         const icon_glyphs_where where = {sizeof where, game, plugins.c_str(), nullptr};
         p = icon_glyphs_open(&where, [](void*, const char* line) { g_log.push_back(line); }, nullptr);
     }
@@ -207,7 +218,7 @@ void test_whole_picture(const fs::path& testdata) {
     std::vector<unsigned char> rgba(side * side * 4);
     const auto alpha = [&rgba](int x, int y) { return static_cast<int>(rgba[static_cast<std::size_t>((y * side + x) * 4 + 3)]); };
     const auto near = [](int a, int b) { return a >= b - 2 && a <= b + 2; };
-    const auto draw = [&rgba](const fs::path& file, int crop) { return icon_glyphs_picture_crop(file.u8string().c_str(), side, crop, rgba.data()) == 1; };
+    const auto draw = [&rgba](const fs::path& file, int crop) { return icon_glyphs_picture_crop(utf8_of(file).c_str(), side, crop, rgba.data()) == 1; };
     // The box of all that is drawn, as "x0 y0 x1 y1".
     const auto box = [&alpha] {
         int x0 = side, y0 = side, x1 = -1, y1 = -1;
@@ -227,7 +238,7 @@ void test_whole_picture(const fs::path& testdata) {
         CHECK(draw(testdata / file, 0) && box() == "40 20 49 29" && near(alpha(45, 25), 153));
         CHECK(draw(testdata / file, 1) && box() == "0 0 59 59" && near(alpha(30, 30), 153));
         const std::vector<unsigned char> cropped = rgba;
-        CHECK(icon_glyphs_picture((testdata / file).u8string().c_str(), side, rgba.data()) == 1 && rgba == cropped);
+        CHECK(icon_glyphs_picture(utf8_of(testdata / file).c_str(), side, rgba.data()) == 1 && rgba == cropped);
     }
     // A face and the ball behind it: the face stays in the ball's middle.
     const std::string open = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path fill=\"currentColor\" d=\"";
@@ -249,7 +260,7 @@ void test_strengths(const fs::path& testdata) {
     constexpr int side = 90;  // the drawing is 90 x 60 on it, from row 15
     for (const char* file : {"three-strengths.svg", "three-strengths.png"}) {
         std::vector<unsigned char> rgba(side * side * 4);
-        CHECK(icon_glyphs_picture((testdata / file).u8string().c_str(), side, rgba.data()) == 1);
+        CHECK(icon_glyphs_picture(utf8_of(testdata / file).c_str(), side, rgba.data()) == 1);
         const auto alpha = [&rgba](int x, int y) { return static_cast<int>(rgba[static_cast<std::size_t>((y * side + x) * 4 + 3)]); };
         const auto near = [](int a, int b) { return a >= b - 2 && a <= b + 2; };
         CHECK(near(alpha(5, 45), 255) && near(alpha(45, 45), 153) && near(alpha(75, 45), 77));
@@ -405,8 +416,8 @@ void test_examples(const fs::path& examples, const fs::path& wheel) {
     unsigned char pixel[4];
     write("empty.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"/>");
     write("not.png", "\x89PNG and no more");
-    CHECK(icon_glyphs_picture((g_root / "empty.svg").u8string().c_str(), 1, pixel) == 0);
-    CHECK(icon_glyphs_picture((g_root / "not.png").u8string().c_str(), 1, pixel) == 0 && icon_glyphs_picture("/none.svg", 1, pixel) == 0);
+    CHECK(icon_glyphs_picture(utf8_of(g_root / "empty.svg").c_str(), 1, pixel) == 0);
+    CHECK(icon_glyphs_picture(utf8_of(g_root / "not.png").c_str(), 1, pixel) == 0 && icon_glyphs_picture("/none.svg", 1, pixel) == 0);
 #endif
     // The wheel's own pack of format 1, unchanged, where a player would put it.
     if (!wheel.empty()) {
@@ -424,7 +435,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "icon_glyphs_test <examples> [<the wheel's assets/glyphs>]\n");
         return 2;
     }
-    g_root = fs::temp_directory_path() / fs::u8path("icon-glyphs-test-\xC3\xA9");
+    g_root = fs::temp_directory_path() / from_utf8("icon-glyphs-test-\xC3\xA9");
     test_entries();
     test_colour_by_level();
     test_crop();

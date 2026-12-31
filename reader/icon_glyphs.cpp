@@ -250,7 +250,16 @@ private:
 
 // --- Files. Paths are UTF-8 with "/" on every platform. --------------------------------------------
 
+// (C++20's u8string is of another character type, and u8path is on its way out.)
+#if defined(__cpp_char8_t)
+fs::path path(const std::string& utf8) { return fs::path(std::u8string(utf8.begin(), utf8.end())); }
+#else
 fs::path path(const std::string& utf8) { return fs::u8path(utf8); }
+#endif
+std::string text_of(const fs::path& p) {
+    const auto utf8 = p.u8string();
+    return std::string(utf8.begin(), utf8.end());
+}
 
 bool is_folder(const std::string& p) {
     std::error_code e;
@@ -268,7 +277,7 @@ std::vector<std::string> names(const std::string& folder, bool folders) {
     for (fs::directory_iterator it(path(folder), e), end; !e && it != end; it.increment(e)) {
         std::error_code ignored;
         if (folders ? it->is_directory(ignored) : it->is_regular_file(ignored)) {
-            out.push_back(it->path().filename().u8string());
+            out.push_back(text_of(it->path().filename()));
         }
     }
     std::sort(out.begin(), out.end());
@@ -721,7 +730,7 @@ icon_glyphs* icon_glyphs_open(const icon_glyphs_where* where, icon_glyphs_log lo
         packs->plugins = folder_text(w.plugins);
         packs->data = folder_text(w.data);
         if (w.data == nullptr && !packs->plugins.empty()) {
-            packs->data = path(packs->plugins).parent_path().u8string();
+            packs->data = text_of(path(packs->plugins).parent_path());
         }
         packs->log = log;
         packs->user = user;

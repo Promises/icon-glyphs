@@ -42,6 +42,14 @@ namespace {
 
 constexpr int kLargestSide = 4096;
 
+std::filesystem::path path(const std::string& utf8) {
+#if defined(__cpp_char8_t)
+    return std::filesystem::path(std::u8string(utf8.begin(), utf8.end()));
+#else
+    return std::filesystem::u8path(utf8);
+#endif
+}
+
 struct Shape {
     int width = 0, height = 0;
     std::vector<unsigned char> alpha;
@@ -111,7 +119,7 @@ extern "C" int icon_glyphs_picture_crop(const char* file, int side, int crop, ui
         return 0;
     }
     try {
-        std::ifstream in(std::filesystem::u8path(file), std::ios::binary);
+        std::ifstream in(path(file), std::ios::binary);
         const std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         if (bytes.empty() || bytes.size() > 64u * 1024u * 1024u) {
             return 0;
