@@ -262,14 +262,14 @@ void test_behind() {
     CHECK(p.from(3).empty() && p.from(4).empty() && logged("in its \"behind\": there is no file none.svg") && logged("its \"behind\" is not a list"));
 }
 
-// Names as the games keep them: "Grâce à Ñu" in their own bytes.
+// Names as the games keep them: an A with an accent, a b, and so on, in their own bytes.
 void test_letters() {
     fresh();
     write("plugins/plugins.json", R"({"mods": [{"id": "m", "enabled": true}]})");
     std::string entries;
     for (const char* game : {"rac1", "rac2", "rac3", "rac4"}) {
         entries += std::string(entries.empty() ? "" : ",") + "{\"game\": \"" + game + "\", \"item\": 1, \"glyph\": \"a.svg\", \"only_if_name\": " +
-                   "[\"\u00c1b\u00fc\u00df \u0153\u2026\", \"Plain\"]}";
+                   "[\"\xC3\x81" "b\xC3\xBC\xC3\x9F \xC5\x93\xE2\x80\xA6\", \"Plain\"]}";
     }
     add("plugins/m/icon-glyphs", pack(entries));
     const char* const two = "\x80" "b" "\xA7\xAC \xB0\xAD";
