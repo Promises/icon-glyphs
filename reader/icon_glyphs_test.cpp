@@ -299,7 +299,7 @@ void test_smaller_glyph() {
 // "crop": false keeps the view box: an SVG and a PNG of the same picture, two layers of one, and what
 // lies outside of it.
 void test_whole_picture(const fs::path& testdata) {
-    constexpr int side = 60;  // the view box is 60 x 40 on it, from row 10
+    static constexpr int side = 60;  // the view box is 60 x 40 on it, from row 10
     std::vector<unsigned char> rgba(side * side * 4);
     const auto alpha = [&rgba](int x, int y) { return static_cast<int>(rgba[static_cast<std::size_t>((y * side + x) * 4 + 3)]); };
     const auto near = [](int a, int b) { return a >= b - 2 && a <= b + 2; };
@@ -342,7 +342,7 @@ void test_whole_picture(const fs::path& testdata) {
 // One drawing in three strengths, as SVG (three paths, one with an even-odd hole, a view box of its
 // own size and origin) and as PNG: the same pixels.
 void test_strengths(const fs::path& testdata) {
-    constexpr int side = 90;  // the drawing is 90 x 60 on it, from row 15
+    static constexpr int side = 90;  // the drawing is 90 x 60 on it, from row 15
     for (const char* file : {"three-strengths.svg", "three-strengths.png"}) {
         std::vector<unsigned char> rgba(side * side * 4);
         CHECK(icon_glyphs_picture(utf8_of(testdata / file).c_str(), side, rgba.data()) == 1);
