@@ -23,8 +23,8 @@ welcome as issues.
 
 SVG, in `currentColor`, so whoever shows them gives the colour. Some have weaker parts, set by `opacity`.
 
-The first game's are original drawings. Those of the second and third are new vector drawings that follow the
-games' own symbols closely, so that players know them at once. All are fan-made. No file from the games is in this repository.
+They are new vector drawings that follow the games' own symbols closely, so that players know them at once.
+All are fan-made. No file from the games is in this repository.
 
 ## Licence
 
